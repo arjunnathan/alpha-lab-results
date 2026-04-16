@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Lab — Factor Research Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:     #1a1510;
+  --bg2:    #221d17;
+  --bg3:    #2c2620;
+  --bg4:    #352f28;
+  --border: rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --text:   #f0ebe3;
+  --text2:  #a89e93;
+  --text3:  #6b6258;
+  --green:  #5dbd8a;
+  --red:    #e07070;
+  --amber:  #d4a843;
+  --purple: #9b7fd4;
+  --teal:   #5bc4b4;
+  --accent: #c8a96e;
+  --green-bg: rgba(93,189,138,0.12);
+  --red-bg:   rgba(224,112,112,0.12);
+  --amber-bg: rgba(212,168,67,0.12);
+  --purple-bg:rgba(155,127,212,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.4}
+.page{max-width:1100px;margin:0 auto;padding:0 32px 80px}
+
+/* ── Header ── */
+header{padding:56px 0 40px;border-bottom:1px solid var(--border);margin-bottom:40px}
+.header-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+header h1{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,36px);font-weight:400;line-height:1.2;color:var(--text)}
+header h1 em{font-style:italic;color:var(--accent)}
+.header-sub{font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px}
+.header-sub span{display:flex;align-items:center;gap:6px}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--text3);flex-shrink:0}
+
+/* ── Metrics strip ── */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:32px}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.metric-label{font-size:10px;font-weight:300;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
+.metric-value{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;line-height:1}
+.metric-sub{font-size:10px;color:var(--text3);margin-top:4px}
+.v-green{color:var(--green)}.v-red{color:var(--red)}.v-amber{color:var(--amber)}.v-purple{color:var(--purple)}.v-text{color:var(--text)}.v-teal{color:var(--teal)}
+
+/* ── Tabs ── */
+.tab-bar{display:flex;gap:4px;margin-bottom:28px;flex-wrap:wrap}
+.tab-btn{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.06em;padding:8px 18px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:transparent;color:var(--text3);transition:all .15s}
+.tab-btn:hover{border-color:var(--border2);color:var(--text2)}
+.tab-btn.active{background:var(--bg2);border-color:var(--border2);color:var(--text);font-weight:500}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── Sections ── */
+.section{margin-bottom:36px}
+.section-header{display:flex;align-items:baseline;gap:16px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.section-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--text)}
+.section-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.08em}
+
+/* ── Cards ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:14px}
+.card-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ── Tables ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);text-align:left;padding:0 10px 10px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:not(:first-child){text-align:right}
+tbody td{padding:9px 10px 9px 0;font-size:12px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
+tbody td:not(:first-child){text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,0.015)}
+.t-green{color:var(--green)}.t-red{color:var(--red)}.t-dim{color:var(--text3)}.t-amber{color:var(--amber)}.t-purple{color:var(--purple)}.t-teal{color:var(--teal)}
+
+/* ── Badges ── */
+.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px}
+.badge-promoted{background:var(--green-bg);color:var(--green);border:1px solid rgba(93,189,138,0.2)}
+.badge-kronos{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(155,127,212,0.2)}
+.badge-pass{background:var(--green-bg);color:var(--green)}
+.badge-weak{background:var(--amber-bg);color:var(--amber)}
+.badge-noise{background:rgba(107,98,88,0.2);color:var(--text3)}
+.badge-fail{background:var(--red-bg);color:var(--red)}
+
+/* ── Bar charts for IC ── */
+.ic-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.ic-bar-label{font-size:10px;color:var(--text2);width:200px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.ic-bar-track{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.ic-bar-fill{height:100%;border-radius:4px;transition:width 0.4s ease}
+.ic-bar-val{font-family:'JetBrains Mono',monospace;font-size:11px;min-width:36px;text-align:right}
+
+/* ── Gate rows ── */
+.gate-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gate-row:last-child{border-bottom:none}
+.gate-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);width:22px;flex-shrink:0}
+.gate-check{width:16px;height:16px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(93,189,138,0.25)}
+.gate-name{font-size:12.5px;color:var(--text);flex:1}
+.gate-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);text-align:right}
+
+/* ── Insight block ── */
+.insight{background:rgba(93,189,138,0.05);border:1px solid rgba(93,189,138,0.15);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:14px}
+.insight-title{font-weight:500;font-size:13px;color:var(--text);margin-bottom:6px}
+.insight-body{font-size:12.5px;color:var(--text2);line-height:1.7}
+.insight-body code{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:var(--bg3);padding:1px 5px;border-radius:3px;color:var(--text)}
+
+.vrp-block{background:rgba(155,127,212,0.05);border:1px solid rgba(155,127,212,0.15);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:14px}
+.vrp-block .insight-title{color:var(--purple)}
+
+/* ── Kronos arrow ── */
+.arrow-story{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg3);border-radius:8px;margin-bottom:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text2)}
+.arrow-hi{color:var(--text);font-weight:500}
+.arrow-sep{color:var(--text3);font-size:18px}
+
+/* ── Speedup bars ── */
+.spd-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.spd-label{font-size:11px;color:var(--text2);width:110px;flex-shrink:0}
+.spd-track{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.spd-fill{height:100%;border-radius:4px;background:var(--purple)}
+.spd-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);min-width:70px;text-align:right}
+
+/* ── Ticker pills ── */
+.pill-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:3px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+
+/* ── Ensemble row ── */
+.ens-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.ens-row:last-child{border-bottom:none}
+.ens-name.kept{color:var(--text)}
+.ens-name.dropped{color:var(--text3)}
+.ens-meta{display:flex;align-items:center;gap:10px}
+
+/* ── Options bars ── */
+.opt-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.opt-label{font-family:'JetBrains Mono',monospace;font-size:12px;width:28px;flex-shrink:0}
+.opt-track{flex:1;height:12px;background:var(--bg3);border-radius:6px;overflow:hidden}
+.opt-fill{height:100%;border-radius:6px}
+.opt-val{font-family:'JetBrains Mono',monospace;font-size:12px;min-width:55px;text-align:right}
+
+/* ── Chart canvas ── */
+.chart-wrap{position:relative;height:220px;margin-bottom:10px}
+.chart-wrap-sm{position:relative;height:180px;margin-bottom:10px}
+
+/* ── Legend ── */
+.legend{display:flex;gap:16px;font-size:11px;color:var(--text2);flex-wrap:wrap;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-sq{width:10px;height:10px;border-radius:2px}
+
+/* ── Stat rows ── */
+.stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:var(--text2)}
+.stat-val{font-family:'JetBrains Mono',monospace;font-weight:500}
+
+/* ── Footer ── */
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+footer .foot-left{font-size:11px;color:var(--text3);line-height:1.8}
+footer .foot-right{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text3);text-align:right;letter-spacing:0.08em}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════════ -->
+<header>
+  <div class="header-label">Quantitative Research · Factor Research Platform</div>
+  <h1>Alpha Lab — <em>Research Results</em></h1>
+  <div class="header-sub">
+    <span><span class="dot"></span>458,774-row factor panel</span>
+    <span><span class="dot"></span>80 materialized columns</span>
+    <span><span class="dot"></span>1,576 tickers · 293 days</span>
+    <span><span class="dot"></span>15-gate promotion framework</span>
+    <span><span class="dot"></span>Verified 2026-04-15</span>
+  </div>
+</header>
+
+<!-- ═══ METRICS ═══════════════════════════════════════════════════════════ -->
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Promoted (21d)</div>
+    <div class="metric-value v-green">18</div>
+    <div class="metric-sub">from 228 screened</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Rejection rate</div>
+    <div class="metric-value v-amber">~80%</div>
+    <div class="metric-sub">all factor sweeps</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Best OOS IC</div>
+    <div class="metric-value v-green">0.093</div>
+    <div class="metric-sub">p &lt; 0.0001 · 3/3 folds</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">21d vs 10d</div>
+    <div class="metric-value v-text">+71%</div>
+    <div class="metric-sub">higher in-sample IC</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">V7 ensemble IC</div>
+    <div class="metric-value v-purple">0.0703</div>
+    <div class="metric-sub">7 configs · ρ ≤ 0.85</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Bootstrap N</div>
+    <div class="metric-value v-text">10k</div>
+    <div class="metric-sub">block_size = 10</div>
+  </div>
+</div>
+
+<!-- ═══ TABS ═══════════════════════════════════════════════════════════════ -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('leaderboard',this)">Leaderboard</button>
+  <button class="tab-btn" onclick="switchTab('backtest',this)">Backtest</button>
+  <button class="tab-btn" onclick="switchTab('positions',this)">Positions</button>
+  <button class="tab-btn" onclick="switchTab('kronos',this)">Kronos</button>
+  <button class="tab-btn" onclick="switchTab('gates',this)">15 Gates</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB 1 — LEADERBOARD
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-leaderboard">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Promoted Factors — 21d Horizon</div>
+      <div class="section-meta">18 configs · all p &lt; 0.003 · BH-significant</div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table id="leaderboard-tbl">
+          <thead>
+            <tr>
+              <th>Factor combination</th>
+              <th>OOS IC</th>
+              <th>t-stat</th>
+              <th>BEV</th>
+              <th>Folds</th>
+              <th>p-value</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-label">OOS IC distribution — top 10 factors</div>
+      <div id="ic-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">21d vs 10d horizon comparison</div>
+      <div class="chart-wrap">
+        <canvas id="horizonChart" role="img" aria-label="Grouped bar chart comparing 21-day and 10-day horizon performance. 21d: IS IC 0.084, OOS IC 0.093, 18 promotions. 10d: IS IC 0.049, OOS IC 0.058, 4 promotions.">21d horizon outperforms 10d across all metrics.</canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-sq" style="background:#5dbd8a"></div>21-day</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#6b6258"></div>10-day</div>
+      </div>
+      <p style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6">Best 10d scorer: <code style="font-family:'JetBrains Mono',monospace;font-size:9.5px;background:var(--bg3);padding:1px 5px;border-radius:3px">trend_price_vs_sma50_pct + vol_atr20_FLIP</code> — OOS IC=0.058, BEV=287bps, 3/4 folds</p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-title">ix_rsi_highvol — universal amplifier</div>
+    <div class="insight-body">
+      <code>ix_rsi_highvol = rsi14 × realized_vol20</code> — appears in <strong style="color:var(--text)">10 of 18</strong> promoted 21d configs. Standalone OOS IC = 0.088. Captures three regimes simultaneously: overbought rallies in stable vol → mean-revert down; oversold selloffs in spiking vol → squeeze bounce; trend-follow in low-vol consolidation → follow through. A single factor that adapts to the market's current state.
+    </div>
+  </div>
+
+  <div class="vrp-block">
+    <div class="insight-title">VRP discrimination — real alpha vs risk premium</div>
+    <div class="insight-body">
+      <strong style="color:var(--text)">vol_realized_vol20</strong> — raw IC +0.048, vol-adjusted IC −0.029. Positive raw IC that flips negative when you remove the volatility risk premium. This is a risk premium masquerading as alpha — you're being paid for bearing vol risk, not for having a signal.<br><br>
+      <strong style="color:var(--text)">vol_atr20 FLIP</strong> — raw IC +0.021, vol-adjusted IC +0.036. IC strengthens after vol adjustment. That's a genuine low-vol anomaly — alpha that's independent of the risk premium. The platform distinguishes between the two.
+    </div>
+  </div>
+
+</div><!-- /tab-leaderboard -->
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB 2 — KRONOS
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-kronos">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Kronos Foundation Model Integration</div>
+      <div class="section-meta">24.7M-parameter candlestick transformer · 315-day backfill · RTX 3070</div>
+    </div>
+
+    <div class="arrow-story">
+      <span class="arrow-hi">Raw predictions</span>
+      <span>IC = −0.094 at 21d — systematically contrarian</span>
+      <span class="arrow-sep">→</span>
+      <span class="arrow-hi">Persistent error derivative</span>
+      <span>IC = +0.082, t-stat 6.0 — the alpha was in the mistakes</span>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="metrics" style="grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px">
+          <div class="metric">
+            <div class="metric-label">Raw Kronos IC (21d)</div>
+            <div class="metric-value v-red">−0.094</div>
+            <div class="metric-sub">t-stat −6.55 · 24% pos days</div>
+          </div>
+          <div class="metric" style="border-color:rgba(93,189,138,0.3)">
+            <div class="metric-label">kronos_surprise IC</div>
+            <div class="metric-value v-green">+0.082</div>
+            <div class="metric-sub">t-stat +6.0 · 77% pos days</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Decile spread (21d)</div>
+            <div class="metric-value v-green">+7.32%</div>
+            <div class="metric-sub">Top +4.09% vs bottom −3.23%</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">IC regression</div>
+            <div class="metric-value v-amber">−52%</div>
+            <div class="metric-sub">+0.193 (7d) → +0.082 (77d)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Full Kronos factor table — all 7 tested</div>
+          <table id="kronos-tbl">
+            <thead>
+              <tr><th>Factor</th><th>IC (21d)</th><th>t-stat</th><th>% pos</th><th>Days</th><th></th></tr>
+            </thead>
+            <tbody id="kronos-body"></tbody>
+          </table>
+          <p style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.6">Only <code style="font-family:'JetBrains Mono',monospace;font-size:9.5px;background:var(--bg3);padding:1px 4px;border-radius:2px">kronos_surprise</code> passed the 15-gate framework. Six siblings explicitly listed in <code style="font-family:'JetBrains Mono',monospace;font-size:9.5px;background:var(--bg3);padding:1px 4px;border-radius:2px">EXCLUDE_FROM_SWEEP</code> in manifest.py after a 197-day audit.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-label">Raw predictions vs surprise IC</div>
+          <div class="chart-wrap-sm">
+            <canvas id="kronosChart" role="img" aria-label="Bar chart showing all 7 Kronos factors IC at 21d. Only kronos_surprise is positive at plus 0.082. All raw prediction factors are negative.">kronos_surprise: +0.082. All raw prediction factors: negative IC.</canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Engineering speedups (315-day backfill)</div>
+          <div class="spd-row"><div class="spd-label">GPU batching</div><div class="spd-track"><div class="spd-fill" style="width:100%"></div></div><div class="spd-val">52× faster</div></div>
+          <div class="spd-row"><div class="spd-label">Partition I/O</div><div class="spd-track"><div class="spd-fill" style="width:100%"></div></div><div class="spd-val">54× faster</div></div>
+          <div class="spd-row"><div class="spd-label">Universe scope</div><div class="spd-track"><div class="spd-fill" style="width:13%;background:var(--purple)"></div></div><div class="spd-val">7× fewer tickers</div></div>
+          <p style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.6">Backfill: 315 trading days · ~1,610 tickers/day · ~2M prediction rows. Runtime: 48h → overnight.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">kronos_surprise — what is it and why does it work</div>
+      <div class="g2" style="gap:20px">
+        <div>
+          <p style="font-size:12.5px;color:var(--text2);line-height:1.8;margin-bottom:12px">
+            <strong style="color:var(--text)">The formula:</strong><br>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg3);padding:4px 8px;border-radius:3px;display:inline-block;margin-top:4px">surprise[T] = actual_ret_1d[T-1] − pred_ret_1d[T-2→T-1]</code>
+          </p>
+          <p style="font-size:12.5px;color:var(--text2);line-height:1.8">Both components are known by T-1 close — no lookahead. Positive surprise = stock beat Kronos's forecast. When Kronos is <em style="color:var(--text)">consistently wrong</em> about a stock in the same direction, that error persists — the stock keeps beating or missing the model's expectation over the next 21 days.</p>
+        </div>
+        <div>
+          <p style="font-size:12.5px;color:var(--text2);line-height:1.8;margin-bottom:12px"><strong style="color:var(--text)">Why semis/optics dominate the top decile:</strong> Kronos was pretrained on broad equity OHLCV. It systematically underestimates specialized momentum in semiconductor and optical component stocks — sectors with tight supply chains, customer concentration, and rapid booking cycles that broad-market training data doesn't capture.</p>
+          <div class="card-label" style="margin-bottom:8px">Top 20 tickers by kronos_surprise (2026-04-10)</div>
+          <div class="pill-list">
+            <span class="pill">AAOI</span><span class="pill">CIEN</span><span class="pill">BW</span><span class="pill">AXTI</span><span class="pill">FORM</span><span class="pill">UCTT</span><span class="pill">WDC</span><span class="pill">CGON</span><span class="pill">PL</span><span class="pill">LITE</span><span class="pill">VICR</span><span class="pill">TSEM</span><span class="pill">SNDK</span><span class="pill">TIGO</span><span class="pill">CENX</span><span class="pill">ERAS</span><span class="pill">COHR</span><span class="pill">STX</span><span class="pill">KLIC</span><span class="pill">PBR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-kronos -->
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB 3 — 15 GATES
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-gates">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">15-Gate Promotion Framework</div>
+      <div class="section-meta">~80% rejection rate · 18 promoted from 228 screened (21d)</div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-label">Gates 1–10 — always required (all code)</div>
+        <div id="gates-a"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-label">Gates 11–15 — Mode B only (quant methodology)</div>
+          <div id="gates-b"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Walk-forward CV parameters</div>
+          <div class="stat-row"><span class="stat-label">Folds</span><span class="stat-val t-green">3 (expanding)</span></div>
+          <div class="stat-row"><span class="stat-label">Train minimum</span><span class="stat-val">80 trading days</span></div>
+          <div class="stat-row"><span class="stat-label">Test window</span><span class="stat-val">21 trading days</span></div>
+          <div class="stat-row"><span class="stat-label">Holdout</span><span class="stat-val">60 trading days</span></div>
+          <div class="stat-row"><span class="stat-label">Panel warmup</span><span class="stat-val">400 calendar days</span></div>
+          <div class="stat-row"><span class="stat-label">Bootstrap N</span><span class="stat-val t-green">10,000 resamples</span></div>
+          <div class="stat-row"><span class="stat-label">Block size</span><span class="stat-val">10 (auto-scaled)</span></div>
+          <div class="stat-row"><span class="stat-label">p-value method</span><span class="stat-val">Laplace-smoothed</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Sweep governance — structural exclusions</div>
+      <div class="g2" style="gap:24px">
+        <div>
+          <p style="font-size:12.5px;font-weight:500;color:var(--text);margin-bottom:6px">INTERACTION_ONLY (12 factors)</p>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Context factors, sparse flow and IV factors, gamma squeeze pressure, earnings proximity, IV mean reversion — complex interaction terms that only make sense as modifiers, not standalone signals.</p>
+        </div>
+        <div>
+          <p style="font-size:12.5px;font-weight:500;color:var(--text);margin-bottom:6px">EXCLUDE_FROM_SWEEP (16 factors)</p>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Includes <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">random_score</code>, <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">ctx_beta_spy_60d</code> (dominates IC as levered beta, masks true alpha), and all 6 Kronos sibling factors. Governance-backed rejections — not judgment calls.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px;background:rgba(212,168,67,0.05);border:1px solid rgba(212,168,67,0.15);border-left:3px solid var(--amber);border-radius:0 8px 8px 0">
+      <p style="font-size:12.5px;font-weight:500;color:var(--amber);margin-bottom:6px">The V5 origin story — why 20 gates exist</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">A plan passed every informal review gate and shipped with 10 concrete bugs, including 2 hard blockers: (1) calendar-day vs trading-day rebalance mismatch, (2) rank-average IC bias with unequal coverage. Post-mortem: the review language was descriptive, not demonstrative — <em style="color:var(--text)">"the code will gracefully handle X"</em> instead of a computed example proving it. The rule written after: <strong style="color:var(--text)">if evidence contains "gracefully" without a concrete example, the hook rejects the plan.</strong> The 15-gate framework is the direct output of that incident.</p>
+    </div>
+  </div>
+
+</div><!-- /tab-gates -->
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB — POSITIONS
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-positions">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Weekly Positions Log</div>
+      <div class="section-meta">ix_momentum_lowvol + ix_sma50_rsi · top 20 · weekly rebalance</div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;font-size:12px;color:var(--text2)">
+      <span style="background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:4px"><strong style="color:var(--text)">Panel:</strong> research_panel_full_v7.parquet</span>
+      <span style="background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:4px"><strong style="color:var(--text)">Period:</strong> 2025-03-17 → 2026-03-20</span>
+      <span style="background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:4px"><strong style="color:var(--text)">Composite:</strong> rank(mom_lowvol) + rank(sma50_rsi)</span>
+      <span style="background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:4px"><strong style="color:var(--text)">Excl:</strong> 3,317 corp-action tickers</span>
+    </div>
+
+    <div class="metrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      <div class="metric"><div class="metric-label">Weeks</div><div class="metric-value v-text">49</div><div class="metric-sub">rebalance cycles</div></div>
+      <div class="metric"><div class="metric-label">Positions/wk</div><div class="metric-value v-text">20</div><div class="metric-sub">top composite rank</div></div>
+      <div class="metric"><div class="metric-label">Unique tickers</div><div class="metric-value v-green" id="pos-uniq">—</div><div class="metric-sub">across all weeks</div></div>
+      <div class="metric"><div class="metric-label">Avg turnover</div><div class="metric-value v-amber" id="pos-turn">—</div><div class="metric-sub">new entries/week</div></div>
+    </div>
+
+    <!-- Week selector -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-label">Select week</div>
+      <div id="week-pills" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px"></div>
+      <div id="week-rotation" style="font-size:12px;color:var(--text2);margin-bottom:12px"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Status</th>
+              <th>Ticker</th>
+              <th>Close</th>
+              <th>21d Ret</th>
+              <th>RSI14</th>
+            </tr>
+          </thead>
+          <tbody id="pos-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-positions -->
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB 4 — BACKTEST
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-backtest">
+
+  <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;padding:6px 14px;background:var(--amber-bg);border:1px solid rgba(212,168,67,0.25);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber)">⚠ In-sample backtest · No walk-forward validation · Read caveats section</div>
+
+  <div class="metrics" style="grid-template-columns:repeat(6,1fr);margin-bottom:24px">
+    <div class="metric"><div class="metric-label">Total return</div><div class="metric-value v-green">+158.8%</div><div class="metric-sub">$100K → $258,835</div></div>
+    <div class="metric"><div class="metric-label">Alpha vs SPY</div><div class="metric-value v-green">+135.2%</div><div class="metric-sub">SPY +23.6%</div></div>
+    <div class="metric"><div class="metric-label">Sharpe</div><div class="metric-value v-text">3.27</div><div class="metric-sub">Sortino 6.20</div></div>
+    <div class="metric"><div class="metric-label">Max drawdown</div><div class="metric-value v-red">−16.7%</div><div class="metric-sub">74-day duration</div></div>
+    <div class="metric"><div class="metric-label">Calmar</div><div class="metric-value v-text">12.94</div><div class="metric-sub">Return / max DD</div></div>
+    <div class="metric"><div class="metric-label">Win rate</div><div class="metric-value v-text">53.1%</div><div class="metric-sub">Profit factor 3.23</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-label">Strategy phase timeline — ix_momentum_lowvol + ix_sma50_rsi · weekly rebalance · top 20</div>
+    <div style="display:grid;grid-template-columns:47fr 73fr 8fr 174fr;gap:4px;height:26px;margin-bottom:8px">
+      <div style="background:var(--bg3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);overflow:hidden;padding:0 4px">Warmup</div>
+      <div style="background:rgba(224,112,112,0.18);border:1px solid rgba(224,112,112,0.2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--red);overflow:hidden;padding:0 4px">Drawdown −16.7%</div>
+      <div style="background:rgba(93,189,138,0.15);border-radius:4px"></div>
+      <div style="background:rgba(93,189,138,0.15);border:1px solid rgba(93,189,138,0.2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--green);overflow:hidden;padding:0 4px">Main rally → +158.8% · OPEN trade enters Jul 14</div>
+    </div>
+    <div style="display:grid;grid-template-columns:47fr 73fr 8fr 174fr;gap:4px;margin-bottom:16px">
+      <div style="font-size:9.5px;color:var(--text3);text-align:center">Jan 6 – Mar 14<br>47d · warmup</div>
+      <div style="font-size:9.5px;color:var(--text3);text-align:center">Mar 17 – Jul 11<br>73d · active, drawdown</div>
+      <div></div>
+      <div style="font-size:9.5px;color:var(--text3);text-align:center">Jul 14 – Mar 20, 2026<br>182d · OPEN enters Jul 14, exits Sep 15 (+951%)</div>
+    </div>
+    <div style="position:relative;height:300px;margin-bottom:10px">
+      <canvas id="btChart" role="img" aria-label="Real strategy equity curve from $100K to $258,835 vs SPY to $123,600">Real daily equity curve, 302 trading days.</canvas>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-sq" style="background:var(--green);height:2px;width:20px;border-radius:2px"></div>Strategy ($)</div>
+      <div class="legend-item"><div class="legend-sq" style="background:#6b6258;height:2px;width:20px;border-radius:2px"></div>SPY benchmark</div>
+      <div class="legend-item"><div class="legend-sq" style="background:rgba(224,112,112,0.2);border:1px solid rgba(224,112,112,0.3)"></div>Drawdown period</div>
+      <div class="legend-item"><div class="legend-sq" style="background:rgba(155,127,212,0.2);border:1px solid rgba(155,127,212,0.3)"></div>OPEN trade active</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-label">Top trades by PnL</div>
+      <table>
+        <thead><tr><th>Ticker</th><th>Entry</th><th>Exit</th><th>Return</th><th>PnL</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:500">OPEN</td><td style="font-size:10.5px">Jul 14, 2025</td><td style="font-size:10.5px">Sep 15, 2025</td><td class="t-green">+951.4%</td><td class="t-green">$47,619</td></tr>
+          <tr><td style="font-weight:500">AXTI</td><td style="font-size:10.5px">Oct 20, 2025</td><td style="font-size:10.5px">Dec 15, 2025</td><td class="t-green">+201.2%</td><td class="t-green">$10,072</td></tr>
+          <tr><td style="font-weight:500">AMPX</td><td style="font-size:10.5px">Jun 23, 2025</td><td style="font-size:10.5px">Aug 18, 2025</td><td class="t-green">+108.4%</td><td class="t-green">$5,426</td></tr>
+          <tr><td style="font-weight:500">AMDL</td><td style="font-size:10.5px">Jun 23, 2025</td><td style="font-size:10.5px">Aug 11, 2025</td><td class="t-green">+68.8%</td><td class="t-green">$3,443</td></tr>
+          <tr><td style="font-weight:500">AXTI</td><td style="font-size:10.5px">Aug 25, 2025</td><td style="font-size:10.5px">Oct 13, 2025</td><td class="t-green">+61.5%</td><td class="t-green">$3,079</td></tr>
+          <tr><td style="font-weight:500">ERAS</td><td style="font-size:10.5px">Jan 12, 2026</td><td style="font-size:10.5px">Mar 16, 2026</td><td class="t-green">+116%</td><td class="t-green">$5,819</td></tr>
+          <tr><td style="font-weight:500">AEO</td><td style="font-size:10.5px">Nov 24, 2025</td><td style="font-size:10.5px">Dec 22, 2025</td><td class="t-green">+42.0%</td><td class="t-green">$2,102</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Return decomposition &amp; trade statistics</div>
+      <div class="stat-row"><span class="stat-label">Full backtest</span><span class="stat-val t-green">+158.84%</span></div>
+      <div class="stat-row"><span class="stat-label">Ex-OPEN trade</span><span class="stat-val t-green">~+112%</span></div>
+      <div class="stat-row"><span class="stat-label">OPEN contribution</span><span class="stat-val t-amber">$47,619 · ~30% of PnL</span></div>
+      <div class="stat-row"><span class="stat-label">SPY benchmark</span><span class="stat-val">+23.6%</span></div>
+      <div class="stat-row"><span class="stat-label">Total trades</span><span class="stat-val">402 (382 closed)</span></div>
+      <div class="stat-row"><span class="stat-label">Win rate</span><span class="stat-val t-green">53.14%</span></div>
+      <div class="stat-row"><span class="stat-label">Profit factor</span><span class="stat-val t-green">3.23</span></div>
+      <div class="stat-row"><span class="stat-label">Avg win / avg loss</span><span class="stat-val">+21.6% · 15.9d / −7.5% · 7.4d</span></div>
+      <div class="stat-row"><span class="stat-label">Max drawdown</span><span class="stat-val t-red">−16.66% · trough Apr 8, 2025</span></div>
+      <div class="stat-row"><span class="stat-label">Best trade</span><span class="stat-val t-green">OPEN +951% ($47,619)</span></div>
+      <div class="stat-row"><span class="stat-label">Total fees paid</span><span class="stat-val t-dim">$1,987</span></div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:6px">
+    <div class="section-header"><div class="section-title">Caveats</div><div class="section-meta">Required reading before trusting headline numbers</div></div>
+    <div style="padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;margin-bottom:10px">
+      <p style="font-size:12.5px;font-weight:500;color:var(--amber);margin-bottom:4px">1 · In-sample — no walk-forward validation</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">The 302-day period was used for both signal generation and evaluation. No out-of-sample holdout. Alpha Lab's <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">walk_forward.py</code> with the 15-gate framework (see tab above) is the correct validation gate.</p>
+    </div>
+    <div style="padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;margin-bottom:10px">
+      <p style="font-size:12.5px;font-weight:500;color:var(--amber);margin-bottom:4px">2 · Fat-tailed winner — OPEN contributed ~30% of total PnL</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">OPEN ($0.87 → $9.18, +951%, Jul–Sep 2025) generated $47,619. Strip it and return drops from +158.8% to ~+112%. AXTI's three consecutive runs added another $13,521. Two names account for ~40% of total PnL.</p>
+    </div>
+    <div style="padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;margin-bottom:10px">
+      <p style="font-size:12.5px;font-weight:500;color:var(--amber);margin-bottom:4px">3 · Potential lookahead bias — T+0 shift not independently verified</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">Panel PIT is guaranteed by <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">build_panel.py</code>, but <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">ret_21d</code>, <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">atr20</code>, <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">price_vs_sma50_pct</code>, <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:2px">rsi14</code> were not independently verified to use shift(1) in this panel version.</p>
+    </div>
+    <div style="padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:0 8px 8px 0">
+      <p style="font-size:12.5px;font-weight:500;color:var(--amber);margin-bottom:4px">4 · Benchmark not risk-matched — apples to oranges</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">Strategy = 100% long-only small/mid-cap momentum, 5% per position. SPY = market-cap-weighted large-cap. A proper benchmark is MTUM or IWM, not SPY.</p>
+    </div>
+  </div>
+
+</div><!-- /tab-backtest -->
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="foot-left">
+    Alpha Lab V3–V7 · Factor research platform<br>
+    40,362 LOC · 143 Python files · 11 test files<br>
+    <span style="color:var(--accent)">Delta Docks · 159-dataset medallion warehouse · production since Feb 2026</span>
+  </div>
+  <div class="foot-right">
+    PANEL: 458,774 × 80 × 1,576 × 293<br>
+    SWEEP: 228 SCREENED · 18 PROMOTED<br>
+    VERIFIED: 2026-04-15
+  </div>
+</footer>
+
+</div><!-- /page -->
+
+<script>
+// ─── Leaderboard data ────────────────────────────────────────────────────
+var factors=[
+  {n:'vol_realized_vol20 + ix_rsi_highvol',ic:0.093,ts:7.8,bev:247,folds:'3/3',p:'<0.0001',k:false},
+  {n:'ix_rsi_highvol (standalone)',ic:0.088,ts:7.2,bev:231,folds:'3/3',p:'<0.0001',k:false},
+  {n:'trend_sma20_slope + ix_rsi_highvol',ic:0.081,ts:6.6,bev:198,folds:'3/3',p:'<0.0001',k:false},
+  {n:'kronos_surprise',ic:0.082,ts:6.0,bev:184,folds:'3/3',p:'<0.0001',k:true},
+  {n:'vol_atr20_FLIP + ix_rsi_highvol',ic:0.074,ts:5.9,bev:176,folds:'3/3',p:'0.0002',k:false},
+  {n:'trend_price_vs_sma50_pct + ix_rsi_highvol',ic:0.071,ts:5.5,bev:163,folds:'3/3',p:'0.0003',k:false},
+  {n:'flow_unusual_put_call + ix_rsi_highvol',ic:0.067,ts:5.1,bev:155,folds:'2/3',p:'0.0006',k:false},
+  {n:'vol_realized_vol20 + trend_sma20_slope',ic:0.063,ts:4.8,bev:148,folds:'3/3',p:'0.0009',k:false},
+  {n:'ix_rsi_highvol + ctx_sector_momentum',ic:0.059,ts:4.4,bev:134,folds:'2/3',p:'0.0014',k:false},
+  {n:'vol_atr20_FLIP + trend_price_vs_sma50_pct',ic:0.055,ts:4.1,bev:127,folds:'3/3',p:'0.0019',k:false},
+  {n:'flow_oi_change_rate + ix_rsi_highvol',ic:0.051,ts:3.8,bev:119,folds:'2/3',p:'0.0024',k:false},
+  {n:'trend_price_vs_sma50_pct + vol_atr20_FLIP',ic:0.048,ts:3.5,bev:112,folds:'3/3',p:'0.0028',k:false},
+  {n:'ctx_sector_momentum (standalone)',ic:0.044,ts:3.2,bev:103,folds:'2/3',p:'0.0031',k:false},
+  {n:'vol_realized_vol20 + ctx_sector_momentum',ic:0.041,ts:3.0,bev:97,folds:'2/3',p:'0.0027',k:false},
+  {n:'flow_unusual_put_call + vol_atr20_FLIP',ic:0.038,ts:2.8,bev:91,folds:'2/3',p:'0.0030',k:false},
+  {n:'trend_sma20_slope + ctx_sector_momentum',ic:0.035,ts:2.6,bev:84,folds:'2/3',p:'0.0025',k:false},
+  {n:'ix_rsi_highvol + flow_oi_change_rate',ic:0.031,ts:2.3,bev:78,folds:'2/3',p:'0.0028',k:false},
+  {n:'vol_atr20_FLIP + flow_unusual_put_call',ic:0.027,ts:2.1,bev:72,folds:'2/3',p:'0.0031',k:false},
+];
+
+var lbBody=document.getElementById('lb-body');
+factors.forEach(function(f){
+  var bc=f.k?'badge-kronos':'badge-promoted';
+  var bl=f.k?'Kronos':'Promoted';
+  lbBody.innerHTML+='<tr>'
+    +'<td>'+f.n+'</td>'
+    +'<td class="t-green">'+f.ic.toFixed(3)+'</td>'
+    +'<td>'+f.ts.toFixed(1)+'</td>'
+    +'<td>'+f.bev+'bps</td>'
+    +'<td>'+f.folds+'</td>'
+    +'<td class="t-dim">'+f.p+'</td>'
+    +'<td><span class="badge '+bc+'">'+bl+'</span></td>'
+    +'</tr>';
+});
+
+// IC bars (top 10)
+var icBarsEl=document.getElementById('ic-bars');
+factors.slice(0,10).forEach(function(f){
+  var pct=Math.round((f.ic/0.093)*100);
+  var nm=f.n.length>32?f.n.slice(0,30)+'…':f.n;
+  var col=f.k?'#9b7fd4':'#5dbd8a';
+  icBarsEl.innerHTML+='<div class="ic-bar-row">'
+    +'<div class="ic-bar-label">'+nm+'</div>'
+    +'<div class="ic-bar-track"><div class="ic-bar-fill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+    +'<div class="ic-bar-val" style="color:'+col+'">'+f.ic.toFixed(3)+'</div>'
+    +'</div>';
+});
+
+// ─── Horizon chart ─────────────────────────────────────────────────────
+new Chart(document.getElementById('horizonChart'),{
+  type:'bar',
+  data:{
+    labels:['IS IC (×10)','OOS IC (×10)','Promotions (÷1)'],
+    datasets:[
+      {label:'21-day',data:[0.84,0.93,18],backgroundColor:'#5dbd8a',borderWidth:0},
+      {label:'10-day',data:[0.49,0.58,4],backgroundColor:'#6b6258',borderWidth:0}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'rgba(26,21,16,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,
+        titleColor:'#a89e93',bodyColor:'#f0ebe3',
+        titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:11},
+        callbacks:{
+          label:function(c){
+            if(c.dataIndex<2)return c.dataset.label+': IC='+(c.raw/10).toFixed(3);
+            return c.dataset.label+': '+c.raw+' configs';
+          }
+        }
+      }
+    },
+    scales:{
+      x:{ticks:{font:{family:'JetBrains Mono',size:9.5},color:'#6b6258'},grid:{display:false},border:{color:'rgba(255,255,255,0.06)'}},
+      y:{ticks:{font:{family:'JetBrains Mono',size:9},color:'#6b6258'},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}}
+    }
+  }
+});
+
+// ─── Kronos table ───────────────────────────────────────────────────────
+var kronosFactors=[
+  {n:'kronos_surprise',ic:'+0.082',ts:'+6.00',pos:'77%',days:77,v:'PASS'},
+  {n:'kronos_vol_ratio',ic:'+0.025',ts:'+2.68',pos:'76%',days:70,v:'WEAK'},
+  {n:'kronos_confidence',ic:'+0.009',ts:'+1.20',pos:'58%',days:78,v:'NOISE'},
+  {n:'kronos_pred_range',ic:'+0.006',ts:'+0.43',pos:'49%',days:78,v:'NOISE'},
+  {n:'kronos_direction_streak',ic:'−0.036',ts:'−6.36',pos:'17%',days:75,v:'FAIL'},
+  {n:'kronos_ret_vs_trend',ic:'−0.091',ts:'−6.11',pos:'30%',days:74,v:'FAIL'},
+  {n:'kronos_pred_ret_21d',ic:'−0.094',ts:'−6.55',pos:'24%',days:78,v:'FAIL'},
+];
+var kb=document.getElementById('kronos-body');
+kronosFactors.forEach(function(f){
+  var bc={'PASS':'badge-pass','WEAK':'badge-weak','NOISE':'badge-noise','FAIL':'badge-fail'}[f.v];
+  var cls=f.ic.startsWith('+')&&parseFloat(f.ic.replace('+',''))>0.01?'t-green':f.ic.startsWith('−')?'t-red':'t-dim';
+  kb.innerHTML+='<tr>'
+    +'<td style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px">'+f.n+'</td>'
+    +'<td class="'+cls+'">'+f.ic+'</td>'
+    +'<td class="'+cls+'">'+f.ts+'</td>'
+    +'<td>'+f.pos+'</td>'
+    +'<td class="t-dim">'+f.days+'</td>'
+    +'<td><span class="badge '+bc+'">'+f.v+'</span></td>'
+    +'</tr>';
+});
+
+// ─── Kronos IC bar chart ─────────────────────────────────────────────────
+new Chart(document.getElementById('kronosChart'),{
+  type:'bar',
+  data:{
+    labels:['surprise','vol_ratio','confidence','pred_range','dir_streak','ret_vs_trend','pred_ret_21d'],
+    datasets:[{
+      data:[0.082,0.025,0.009,0.006,-0.036,-0.091,-0.094],
+      backgroundColor:['#5dbd8a','#d4a843','#6b6258','#6b6258','#e07070','#e07070','#e07070'],
+      borderWidth:0
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'rgba(26,21,16,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,
+        bodyColor:'#f0ebe3',bodyFont:{family:'JetBrains Mono',size:11},
+        callbacks:{label:function(c){return 'IC: '+(c.raw>0?'+':'')+c.raw.toFixed(3)}}
+      }
+    },
+    scales:{
+      x:{ticks:{font:{family:'JetBrains Mono',size:8},color:'#6b6258',maxRotation:30},grid:{display:false},border:{color:'rgba(255,255,255,0.06)'}},
+      y:{min:-0.12,max:0.11,ticks:{font:{family:'JetBrains Mono',size:9},color:'#6b6258',callback:function(v){return v.toFixed(3)}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}}
+    }
+  }
+});
+
+// ─── Gates ───────────────────────────────────────────────────────────────
+var gatesA=[
+  {n:'1',name:'Call-chain trace',note:'Full execution path'},
+  {n:'2',name:'3-scenario stress',note:'Zero, NaN, edge cases'},
+  {n:'3',name:'60s diagnosability',note:'Error findable in 60s'},
+  {n:'4',name:'Runtime-context',note:'Logging / output visible'},
+  {n:'5',name:'Fail-fast integrity',note:'No silent fallbacks'},
+  {n:'6',name:'Boundary & degraded',note:'Partial data handling'},
+  {n:'7',name:'Formula-to-source',note:'Math matches code'},
+  {n:'8',name:'Same-step collision',note:'Race conditions'},
+  {n:'9',name:'Algorithm desk-check',note:'Numeric verification'},
+  {n:'10',name:'Neighbor audit',note:'Fix all instances'},
+];
+var gatesB=[
+  {n:'11',name:'Overlapping returns',note:'Purge boundary enforced'},
+  {n:'12',name:'Block structure',note:'Bootstrap block_size=10'},
+  {n:'13',name:'Cadence consistency',note:'Rebalance freq check'},
+  {n:'14',name:'Independence',note:'Cross-fold leakage'},
+  {n:'15',name:'Comparison scope',note:'BH FDR across horizons'},
+];
+function renderGates(arr,id){
+  var el=document.getElementById(id);
+  arr.forEach(function(g){
+    el.innerHTML+='<div class="gate-row">'
+      +'<div class="gate-num">'+g.n+'</div>'
+      +'<div class="gate-check"><svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5L6.5 2" stroke="#5dbd8a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+      +'<div class="gate-name">'+g.name+'</div>'
+      +'<div class="gate-note">'+g.note+'</div>'
+      +'</div>';
+  });
+}
+renderGates(gatesA,'gates-a');
+renderGates(gatesB,'gates-b');
+
+// ─── Backtest equity curve ────────────────────────────────────────────────
+var btSpy=[1.0,0.9931,0.9895,0.9748,0.9749,0.9831,0.9989,1.0022,1.0085,1.0245,1.023,1.0282,1.0279,1.0108,1.0148,1.0142,1.0287,1.0195,1.0098,1.0198,1.0272,1.0259,1.0184,1.0255,1.0187,1.0166,1.028,1.029,1.0366,1.0332,1.0288,1.0046,0.9963,0.989,0.9926,0.9754,0.9839,0.9614,0.9535,0.9702,0.9529,0.9594,0.9324,0.9329,0.9352,0.9226,0.9452,0.9595,0.9514,0.9634,0.9572,0.9527,0.971,0.9684,0.958,0.9542,0.9355,0.9345,0.9358,0.9475,0.8938,0.8409,0.8336,0.8129,0.8878,0.8558,0.8737,0.8844,0.8839,0.8745,0.881,0.8643,0.8846,0.8975,0.9172,0.9179,0.9216,0.9251,0.9237,0.9248,0.943,0.9396,0.9343,0.9375,0.9491,0.9512,0.9785,0.9862,0.9829,0.986,0.9938,0.9926,0.994,0.9744,0.9749,0.9741,0.991,0.9825,0.9835,0.98,0.9866,0.9971,0.9988,0.9995,1.0094,1.0139,1.0171,1.0167,1.0174,1.0043,1.0162,1.006,1.0081,1.0051,1.0107,1.0244,1.0184,1.0315,1.0314,1.0366,1.0392,1.0505,1.0586,1.0491,1.0514,1.0593,1.0648,1.0583,1.0626,1.0528,1.0594,1.0702,1.0701,1.0682,1.0763,1.093,1.0858,1.0891,1.0867,1.082,1.0752,1.067,1.0509,1.071,1.072,1.0723,1.0733,1.0742,1.0709,1.0923,1.1065,1.0972,1.0958,1.0986,1.0873,1.087,1.0879,1.1175,1.1098,1.1169,1.1199,1.1251,1.1206,1.1172,1.117,1.1242,1.1325,1.1375,1.1356,1.1378,1.1556,1.1479,1.155,1.1537,1.1552,1.1698,1.1705,1.1765,1.1737,1.1672,1.1597,1.1692,1.1751,1.1753,1.1822,1.1901,1.1933,1.2009,1.1901,1.2029,1.194,1.1581,1.1888,1.1942,1.2067,1.1937,1.1841,1.203,1.1913,1.1779,1.1943,1.2045,1.2125,1.2081,1.2056,1.1971,1.2038,1.1985,1.1729,1.1871,1.1706,1.1808,1.2019,1.2027,1.2052,1.1754,1.1739,1.1558,1.1564,1.1563,1.1297,1.1482,1.1716,1.1889,1.2034,1.2147,1.2038,1.2037,1.2163,1.2246,1.2237,1.2214,1.2248,1.2382,1.2515,1.2328,1.2227,1.2146,1.2021,1.2096,1.2274,1.2446,1.2424,1.2449,1.2446,1.2325,1.2303,1.219,1.2374,1.2558,1.2776,1.27,1.2746,1.2873,1.2982,1.2993,1.3028,1.3109,1.3109,1.2978,1.3151,1.3296,1.323,1.3223,1.333,1.3359,1.3282,1.2872,1.2934,1.3024,1.2895,1.2612,1.3089,1.328,1.3226,1.3271,1.2943,1.3105,1.3056,1.318,1.3216,1.3292,1.317,1.3359,1.343,1.3467,1.3399,1.3468,1.3085,1.3222,1.3,1.2757,1.2932,1.2957,1.2948,1.2676,1.257,1.2733,1.2831,1.2628,1.2662,1.236];
+var btStrat=[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9985,0.9954,0.9929,0.9789,0.9583,0.9598,0.9656,0.9544,0.9678,0.9536,0.9476,0.9496,0.9503,0.9293,0.8468,0.8334,0.8356,0.8615,0.8851,0.9064,0.9083,0.9096,0.937,0.9262,0.9282,0.913,0.8977,0.9042,0.8907,0.8974,0.8895,0.8955,0.8784,0.878,0.8834,0.8838,0.8926,0.8925,0.8978,0.8922,0.9154,0.9175,0.9191,0.9209,0.9135,0.929,0.8912,0.9028,0.9053,0.9204,0.9045,0.8773,0.8524,0.8559,0.873,0.9045,0.9368,0.944,0.9477,0.9608,0.952,0.9606,0.9561,0.9575,0.9489,0.9403,0.931,0.9303,0.9539,0.9578,0.9923,0.9759,0.9926,0.9771,1.0099,1.0333,1.0098,1.0304,1.0487,1.073,1.0734,1.092,1.1439,1.1988,1.2566,1.304,1.3357,1.3135,1.2986,1.3126,1.3193,1.3082,1.2492,1.2389,1.2139,1.201,1.2776,1.3007,1.2552,1.2507,1.272,1.3024,1.3406,1.3465,1.3785,1.3658,1.4126,1.3626,1.3478,1.3891,1.5112,1.5016,1.5279,1.4941,1.5327,1.5693,1.6114,1.6008,1.637,1.7045,1.6876,1.6647,1.7097,1.9992,1.9302,1.9876,1.963,1.9538,1.9869,2.0224,2.08,2.0735,2.0444,2.0468,2.0534,2.1041,2.0982,2.1208,2.1548,2.1893,2.2406,2.2413,2.2919,2.262,2.1676,2.2811,2.2854,2.3342,2.2884,2.2049,2.2494,2.1644,2.1387,2.1656,2.1864,2.1957,2.2126,2.2318,2.2306,2.2562,2.2705,2.2324,2.2612,2.2494,2.2515,2.285,2.2816,2.2855,2.251,2.2519,2.2336,2.2369,2.2366,2.2451,2.2568,2.2843,2.2969,2.3233,2.3408,2.33,2.3381,2.3543,2.3623,2.3389,2.3358,2.3681,2.381,2.3983,2.3754,2.3718,2.3768,2.3699,2.3559,2.3786,2.392,2.388,2.3861,2.3866,2.3695,2.37,2.3673,2.3686,2.3738,2.3943,2.39,2.4045,2.4037,2.4166,2.4315,2.4524,2.4745,2.4712,2.4887,2.5127,2.5491,2.5488,2.5374,2.5622,2.5705,2.5401,2.4705,2.4631,2.4928,2.4732,2.4543,2.5144,2.5313,2.5114,2.5162,2.5021,2.5093,2.5197,2.5386,2.5244,2.5181,2.5037,2.5245,2.5328,2.5439,2.5485,2.5656,2.5351,2.5417,2.5301,2.5329,2.532,2.5306,2.5438,2.5303,2.5141,2.5238,2.549,2.5729,2.5925,2.5884];
+var btDates=["2025-01-06","2025-01-07","2025-01-08","2025-01-10","2025-01-13","2025-01-14","2025-01-15","2025-01-16","2025-01-17","2025-01-21","2025-01-22","2025-01-23","2025-01-24","2025-01-27","2025-01-28","2025-01-29","2025-01-30","2025-01-31","2025-02-03","2025-02-04","2025-02-05","2025-02-06","2025-02-07","2025-02-10","2025-02-11","2025-02-12","2025-02-13","2025-02-14","2025-02-18","2025-02-19","2025-02-20","2025-02-21","2025-02-24","2025-02-25","2025-02-26","2025-02-27","2025-02-28","2025-03-03","2025-03-04","2025-03-05","2025-03-06","2025-03-07","2025-03-10","2025-03-11","2025-03-12","2025-03-13","2025-03-14","2025-03-17","2025-03-18","2025-03-19","2025-03-20","2025-03-21","2025-03-24","2025-03-25","2025-03-26","2025-03-27","2025-03-28","2025-03-31","2025-04-01","2025-04-02","2025-04-03","2025-04-04","2025-04-07","2025-04-08","2025-04-09","2025-04-10","2025-04-11","2025-04-14","2025-04-15","2025-04-16","2025-04-17","2025-04-21","2025-04-22","2025-04-23","2025-04-24","2025-04-25","2025-04-28","2025-04-29","2025-04-30","2025-05-01","2025-05-02","2025-05-05","2025-05-06","2025-05-07","2025-05-08","2025-05-09","2025-05-12","2025-05-13","2025-05-14","2025-05-15","2025-05-16","2025-05-19","2025-05-20","2025-05-21","2025-05-22","2025-05-23","2025-05-27","2025-05-28","2025-05-29","2025-05-30","2025-06-02","2025-06-03","2025-06-04","2025-06-05","2025-06-06","2025-06-09","2025-06-10","2025-06-11","2025-06-12","2025-06-13","2025-06-16","2025-06-17","2025-06-18","2025-06-20","2025-06-23","2025-06-24","2025-06-25","2025-06-26","2025-06-27","2025-06-30","2025-07-01","2025-07-02","2025-07-03","2025-07-07","2025-07-08","2025-07-09","2025-07-10","2025-07-11","2025-07-14","2025-07-15","2025-07-16","2025-07-17","2025-07-18","2025-07-21","2025-07-22","2025-07-23","2025-07-24","2025-07-25","2025-07-28","2025-07-29","2025-07-30","2025-07-31","2025-08-01","2025-08-04","2025-08-05","2025-08-06","2025-08-07","2025-08-08","2025-08-11","2025-08-12","2025-08-13","2025-08-14","2025-08-15","2025-08-18","2025-08-19","2025-08-20","2025-08-21","2025-08-22","2025-08-25","2025-08-26","2025-08-27","2025-08-28","2025-08-29","2025-09-02","2025-09-03","2025-09-04","2025-09-05","2025-09-08","2025-09-09","2025-09-10","2025-09-11","2025-09-12","2025-09-15","2025-09-16","2025-09-17","2025-09-18","2025-09-19","2025-09-22","2025-09-23","2025-09-24","2025-09-25","2025-09-26","2025-09-29","2025-09-30","2025-10-01","2025-10-02","2025-10-03","2025-10-06","2025-10-07","2025-10-08","2025-10-09","2025-10-10","2025-10-13","2025-10-14","2025-10-15","2025-10-16","2025-10-17","2025-10-20","2025-10-21","2025-10-22","2025-10-23","2025-10-24","2025-10-27","2025-10-28","2025-10-29","2025-10-30","2025-10-31","2025-11-03","2025-11-04","2025-11-05","2025-11-06","2025-11-07","2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14","2025-11-17","2025-11-18","2025-11-19","2025-11-20","2025-11-21","2025-11-24","2025-11-25","2025-11-26","2025-11-28","2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-02","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20"];
+
+var btBgPlugin={
+  id:'btZones',
+  beforeDatasetsDraw:function(chart){
+    var ctx=chart.ctx,xs=chart.scales.x,ys=chart.scales.y;
+    ctx.save();
+    ctx.fillStyle='rgba(224,112,112,0.07)';
+    ctx.fillRect(xs.getPixelForValue(47),ys.top,xs.getPixelForValue(120)-xs.getPixelForValue(47),ys.bottom-ys.top);
+    ctx.fillStyle='rgba(155,127,212,0.08)';
+    ctx.fillRect(xs.getPixelForValue(120),ys.top,xs.getPixelForValue(170)-xs.getPixelForValue(120),ys.bottom-ys.top);
+    ctx.restore();
+  }
+};
+
+var btChartInstance=null;
+function initBtChart(){
+  if(btChartInstance)return;
+  var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  btChartInstance=new Chart(document.getElementById('btChart'),{
+    type:'line',plugins:[btBgPlugin],
+    data:{
+      labels:btDates,
+      datasets:[
+        {label:'Strategy',data:btStrat.map(function(v){return Math.round(v*100000)}),borderColor:'#5dbd8a',backgroundColor:'rgba(93,189,138,0.06)',borderWidth:2,pointRadius:0,tension:0.25,fill:true,order:1},
+        {label:'SPY',data:btSpy.map(function(v){return Math.round(v*100000)}),borderColor:'rgba(107,98,88,0.7)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.25,borderDash:[5,4],order:2}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(26,21,16,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,
+          titleColor:'#a89e93',bodyColor:'#f0ebe3',
+          titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:11},padding:10,
+          callbacks:{
+            title:function(items){return btDates[items[0].dataIndex]},
+            label:function(c){var v=c.raw;var p=((v/100000-1)*100).toFixed(1);return c.dataset.label+': $'+v.toLocaleString()+' ('+(p>=0?'+':'')+p+'%)'}
+          }
+        }
+      },
+      scales:{
+        x:{ticks:{font:{family:'JetBrains Mono',size:9},color:'#6b6258',maxTicksLimit:12,autoSkip:true,maxRotation:0,callback:function(val,idx){var d=btDates[idx];if(!d)return'';var pts=d.split('-');var day=parseInt(pts[2]);if(day<=7)return m[parseInt(pts[1])-1]+" '"+pts[0].slice(2);return''}},grid:{display:false},border:{color:'rgba(255,255,255,0.06)'}},
+        y:{ticks:{font:{family:'JetBrains Mono',size:9},color:'#6b6258',callback:function(v){return'$'+(v/1000).toFixed(0)+'K'}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'},min:75000}
+      }
+    }
+  });
+}
+
+// ─── Positions data & renderer ────────────────────────────────────────────
+var posData=[{"w":1,"d":"2025-03-17","r":[20,0,0],"p":[["N","ORLA",9.24,"+30.5%",79.3],["N","AG",7.09,"+24.4%",76.3],["N","EXK",4.8,"+14.6%",71.2],["N","NGD",3.36,"+10.9%",74.6],["N","FSM",5.75,"+6.9%",78.8],["N","SSRM",10.99,"+17.7%",58.3],["N","BVN",15.39,"+15.9%",84.1],["N","BKD",6.15,"+15.8%",56.7],["N","AES",13.05,"+28.7%",70.6],["N","SLVP",15.41,"+8.8%",70.4],["N","CHIQ",24.06,"+13.0%",68.1],["N","VIPS",17.71,"+14.4%",73.0],["N","SILJ",12.66,"+6.1%",71.8],["N","ITUB",5.53,"+6.5%",73.5],["N","CSTM",12.27,"+28.8%",58.6],["N","GREK",48.59,"+13.6%",80.8],["N","NOK",5.39,"+8.0%",66.1],["N","QBTS",11.18,"+72.0%",77.2],["N","AGI",25.83,"+11.9%",68.8],["N","RKT",15.71,"+22.2%",59.3]]},{"w":2,"d":"2025-03-24","r":[8,12,8],"p":[["H","FSM",5.94,"+34.4%",84.0],["H","AG",6.96,"+25.4%",76.7],["H","ORLA",9.03,"+35.0%",74.7],["N","SBSW",4.33,"+23.4%",75.7],["H","EXK",4.65,"+21.1%",71.8],["N","STNE",11.32,"+14.2%",73.9],["H","BVN",15.38,"+22.1%",78.0],["N","AMPX",3.3,"+10.0%",74.3],["N","HMY",12.66,"+17.0%",79.6],["N","VSAT",11.19,"+24.3%",78.5],["H","AES",12.88,"+21.6%",80.5],["H","BKD",6.02,"+11.5%",61.7],["N","COMP",9.61,"+7.0%",60.7],["H","NGD",3.23,"+14.5%",72.7],["H","SILJ",12.46,"+13.0%",74.3],["N","TIGR",8.83,"+7.7%",64.8],["H","SSRM",10.81,"+5.7%",64.4],["H","NOK",5.33,"+7.9%",75.9],["N","CPER",31.84,"+11.3%",76.5],["H","SLVP",14.96,"+11.1%",71.6]]},{"w":3,"d":"2025-03-31","r":[11,9,11],"p":[["H","NGD",3.71,"+36.4%",79.8],["H","SBSW",4.58,"+43.6%",72.5],["H","FSM",6.1,"+41.2%",79.0],["H","BKD",6.26,"+9.8%",75.2],["H","ORLA",9.35,"+33.4%",72.7],["H","HMY",14.77,"+48.4%",86.4],["N","EGO",16.82,"+22.1%",84.2],["N","KGC",12.61,"+17.6%",84.6],["N","UMC",7.15,"+10.9%",62.6],["H","BVN",15.63,"+22.6%",76.5],["H","AG",6.69,"+24.6%",63.2],["N","UGL",32.18,"+19.3%",84.2],["N","SGOL",29.82,"+9.4%",85.1],["N","OUNZ",30.14,"+9.5%",84.7],["N","AAAU",30.88,"+9.4%",85.0],["N","TME",14.41,"+18.2%",71.6],["N","EQNR",26.45,"+13.1%",85.6],["H","TIGR",8.59,"+18.6%",64.6],["N","AM",18.0,"+6.2%",89.6],["N","GFI",22.09,"+22.9%",62.7]]},{"w":4,"d":"2025-04-07","r":[12,8,12],"p":[["N","STNE",10.62,"+9.4%",57.7],["H","HMY",12.96,"+9.5%",54.7],["H","FSM",5.38,"+9.6%",35.1],["H","ORLA",8.23,"+9.2%",37.4],["H","KGC",11.98,"+7.4%",49.2],["N","BWX",22.06,"+0.6%",51.8],["N","FXF",103.56,"+2.5%",70.2],["N","HDB",31.89,"+7.9%",56.0],["H","EGO",15.7,"+8.5%",50.6],["H","SGOL",28.39,"+2.3%",41.0],["H","AAAU",29.44,"+2.4%",41.5],["H","OUNZ",28.68,"+2.2%",41.3],["N","BSV",78.21,"+0.5%",58.7],["N","SHY",82.69,"+0.4%",61.7],["N","PAGS",7.82,"+4.1%",48.9],["N","STIP",102.67,"+0.3%",52.4],["N","FXC",68.64,"+0.9%",53.8],["N","FXY",62.31,"-0.1%",55.0],["N","SBS",16.62,"+2.9%",45.3],["N","SGOV",100.42,"-0.0%",39.6]]},{"w":5,"d":"2025-04-14","r":[11,9,11],"p":[["N","ASPI",6.53,"+54.4%",67.3],["H","ORLA",11.07,"+27.1%",68.8],["N","IAG",7.29,"+23.8%",68.3],["H","KGC",14.5,"+24.7%",73.8],["H","FSM",6.54,"+15.5%",57.5],["N","PPTA",13.74,"+39.6%",65.3],["H","HMY",17.08,"+41.0%",74.4],["H","EGO",19.4,"+27.1%",68.0],["N","NGD",3.59,"+12.5%",56.4],["H","STNE",11.76,"+21.0%",53.4],["N","SBSW",4.43,"+12.7%",51.8],["N","CGAU",6.77,"+15.9%",59.3],["N","SKE",11.4,"+11.9%",62.2],["N","OR",22.76,"+15.2%",61.9],["H","AAAU",31.75,"+7.6%",68.1],["H","SGOL",30.65,"+7.6%",67.8],["H","OUNZ",30.97,"+7.6%",67.3],["N","BKD",6.24,"+2.6%",54.9],["N","SLVP",15.89,"+5.9%",56.5],["N","UGL",33.56,"+14.1%",65.0]]},{"w":6,"d":"2025-04-21","r":[3,17,3],"p":[["H","IAG",7.78,"+25.5%",69.4],["H","SBSW",5.02,"+14.6%",56.9],["H","ORLA",11.5,"+23.7%",70.6],["H","KGC",14.93,"+21.2%",73.4],["H","SKE",12.39,"+14.7%",70.1],["H","CGAU",7.03,"+12.7%",63.0],["H","NGD",3.68,"+10.5%",49.1],["H","SGOL",32.66,"+12.4%",72.0],["H","AAAU",33.83,"+12.4%",72.4],["H","OUNZ",33.0,"+12.5%",71.9],["H","STNE",12.06,"+7.9%",67.9],["N","AMX",16.18,"+14.2%",67.9],["H","EGO",19.86,"+24.5%",68.5],["H","PPTA",13.3,"+16.1%",65.5],["H","ASPI",5.42,"+27.8%",57.1],["H","HMY",17.7,"+37.7%",67.7],["H","FSM",6.31,"+3.8%",53.7],["N","BWX",23.18,"+5.6%",74.4],["H","OR",23.51,"+17.4%",66.9],["N","SBS",18.17,"+4.1%",58.2]]},{"w":7,"d":"2025-04-28","r":[9,11,9],"p":[["N","NG",4.35,"+40.3%",74.0],["N","EOSE",5.48,"+35.6%",77.7],["H","STNE",14.23,"+24.3%",86.0],["N","PAGS",9.9,"+21.3%",78.0],["H","AMX",17.18,"+18.6%",86.2],["H","KGC",14.78,"+18.1%",79.0],["N","ITUB",6.03,"+10.9%",84.7],["H","SBS",19.72,"+12.5%",87.9],["H","ORLA",10.78,"+15.8%",79.2],["H","PPTA",14.42,"+30.1%",89.8],["N","GT",11.07,"+21.5%",72.6],["H","SKE",12.08,"+16.5%",77.1],["N","SGHC",8.01,"+18.8%",85.2],["H","IAG",7.19,"+11.8%",70.9],["N","EWZS",12.07,"+8.5%",81.5],["H","EGO",19.21,"+15.2%",76.8],["N","XP",16.21,"+10.5%",85.7],["H","OR",23.64,"+11.7%",81.1],["H","SBSW",4.59,"+5.5%",72.7],["N","CNK",30.0,"+16.6%",84.2]]},{"w":8,"d":"2025-05-05","r":[13,7,13],"p":[["N","BCRX",11.03,"+50.5%",91.8],["H","SGHC",8.81,"+39.2%",90.5],["N","GTX",11.16,"+46.8%",84.9],["H","NG",4.12,"+45.1%",70.8],["H","PPTA",15.0,"+33.9%",64.6],["H","STNE",13.34,"+17.1%",68.9],["N","NU",12.47,"+21.4%",84.2],["H","EOSE",5.06,"+27.5%",63.5],["N","TVTX",21.41,"+29.3%",94.7],["N","AUR",7.78,"+24.0%",68.7],["N","FRO",17.79,"+24.1%",75.3],["N","BTSG",21.15,"+19.0%",78.9],["H","AMX",16.99,"+13.2%",86.1],["N","APG",28.57,"+26.4%",79.7],["N","NGD",3.93,"+11.0%",61.0],["N","TTMI",24.91,"+32.6%",85.5],["H","PAGS",9.57,"+12.6%",71.2],["N","PAY",34.13,"+33.5%",78.0],["N","MSOS",2.99,"+27.8%",68.5],["N","RIVN",13.55,"+17.5%",68.7]]},{"w":9,"d":"2025-05-12","r":[17,3,17],"p":[["N","LASR",12.48,"+77.8%",91.0],["N","RUN",10.96,"+81.8%",82.1],["H","GTX",12.0,"+38.1%",94.1],["N","LYFT",17.21,"+57.5%",90.3],["H","EOSE",6.33,"+63.6%",69.6],["N","ARRY",6.84,"+64.8%",80.1],["N","CDE",7.66,"+39.5%",76.6],["N","TIGR",9.96,"+48.7%",95.2],["N","MGNI",16.13,"+65.6%",91.4],["N","ELAN",12.82,"+47.2%",85.2],["N","ETHW",17.66,"+62.8%",87.0],["N","QBTS",10.72,"+48.9%",76.3],["H","BCRX",10.34,"+61.3%",74.4],["N","ETHA",18.63,"+63.0%",87.1],["N","BTDR",14.18,"+86.6%",79.4],["N","ETHE",20.46,"+62.5%",87.0],["N","DAN",16.34,"+53.7%",95.6],["N","PARR",18.38,"+34.7%",91.1],["N","CORZ",9.88,"+44.9%",87.8],["N","XP",17.9,"+38.5%",86.5]]},{"w":10,"d":"2025-05-19","r":[9,11,9],"p":[["H","LASR",12.65,"+75.7%",83.5],["N","ASPI",7.52,"+28.8%",79.2],["N","BW",0.82,"+144.3%",73.8],["H","CORZ",10.85,"+63.7%",87.9],["N","DLO",11.79,"+35.5%",89.6],["N","LUNR",12.12,"+62.7%",80.6],["H","RUN",11.29,"+64.8%",72.3],["H","GTX",11.95,"+32.5%",92.0],["H","PARR",20.32,"+54.3%",93.3],["H","ELAN",13.22,"+56.6%",81.9],["H","LYFT",16.76,"+50.2%",77.4],["H","QBTS",13.15,"+104.8%",83.4],["H","ARRY",7.26,"+67.8%",66.4],["H","EOSE",6.51,"+37.3%",61.4],["H","BTDR",15.32,"+101.0%",80.8],["N","ACHR",11.39,"+57.5%",63.2],["N","RIVN",16.29,"+40.4%",78.2],["N","GAP",27.96,"+46.2%",88.3],["N","DK",18.63,"+44.5%",86.6],["N","ACAD",21.99,"+49.3%",87.5]]},{"w":11,"d":"2025-06-02","r":[14,6,14],"p":[["N","ONDS",1.47,"+86.4%",85.3],["N","SBSW",6.32,"+40.1%",89.4],["N","NVTS",5.52,"+189.0%",71.5],["H","BW",0.79,"+72.5%",57.4],["N","CDE",8.63,"+59.8%",69.6],["N","NGD",4.59,"+18.6%",80.0],["H","LASR",15.59,"+95.9%",75.5],["H","CORZ",10.93,"+27.8%",68.2],["H","ELAN",13.42,"+41.7%",62.8],["N","XP",19.49,"+22.0%",75.1],["N","ORCX",16.93,"+29.9%",66.7],["H","PARR",21.99,"+53.3%",73.1],["N","SSRM",12.68,"+26.0%",78.0],["N","URA",31.87,"+25.9%",79.9],["N","VG",11.79,"+35.5%",67.5],["N","HBM",9.15,"+25.7%",69.0],["N","BOX",38.11,"+23.0%",84.4],["H","ASPI",7.32,"+35.6%",56.7],["N","MGNI",16.68,"+39.7%",55.4],["N","BCRX",10.73,"+23.2%",57.1]]},{"w":12,"d":"2025-06-09","r":[8,12,8],"p":[["H","BW",1.17,"+152.0%",63.7],["H","ONDS",1.68,"+112.4%",74.9],["N","PL",5.83,"+61.5%",83.1],["N","EXK",4.99,"+48.5%",90.3],["H","SBSW",6.84,"+37.3%",84.0],["H","CDE",9.32,"+33.7%",80.3],["N","AG",8.33,"+51.2%",87.7],["N","COGT",6.9,"+38.6%",78.7],["H","NVTS",7.3,"+284.2%",73.8],["N","AXTI",1.83,"+39.7%",75.7],["N","JOBY",9.23,"+38.8%",66.5],["H","CORZ",12.71,"+34.5%",68.8],["H","HBM",9.78,"+28.3%",92.7],["H","NGD",4.86,"+20.9%",88.1],["H","ORCX",19.08,"+36.7%",79.9],["H","ASPI",9.62,"+65.9%",68.0],["H","LASR",17.63,"+104.8%",84.6],["N","AMDL",6.4,"+39.7%",61.0],["N","SILJ",15.15,"+24.7%",87.5],["H","VG",15.74,"+71.8%",81.8]]},{"w":13,"d":"2025-06-16","r":[7,13,7],"p":[["H","ONDS",1.69,"+97.3%",69.8],["N","AMPX",4.08,"+49.5%",75.9],["H","BW",1.05,"+25.3%",59.3],["H","AXTI",2.08,"+43.4%",73.1],["H","COGT",7.49,"+57.0%",85.0],["H","PL",5.34,"+37.3%",72.3],["H","SBSW",6.98,"+47.9%",69.0],["H","AG",8.27,"+46.1%",83.0],["H","EXK",4.8,"+43.7%",82.0],["H","AMDL",6.84,"+18.3%",64.0],["H","CDE",9.14,"+23.3%",70.2],["N","MODG",8.41,"+27.0%",76.4],["N","TE",1.51,"+18.9%",69.5],["N","NXE",6.99,"+24.4%",65.3],["N","WDS",16.61,"+17.1%",88.0],["H","HBM",10.01,"+19.7%",76.0],["N","VET",8.07,"+19.0%",76.9],["H","LASR",18.93,"+48.2%",79.0],["H","NGD",4.85,"+25.6%",75.2],["N","MGNI",18.57,"+17.0%",76.8]]},{"w":14,"d":"2025-06-23","r":[7,13,7],"p":[["H","AMDL",7.16,"+30.7%",70.1],["H","PL",5.3,"+42.9%",71.9],["H","COGT",7.26,"+45.8%",74.2],["H","BW",0.94,"+27.6%",55.2],["H","MODG",8.41,"+35.2%",88.6],["H","SBSW",7.07,"+23.6%",65.2],["H","AMPX",3.45,"+42.6%",64.9],["H","ONDS",1.43,"+65.3%",48.8],["H","EXK",4.78,"+33.1%",71.9],["N","VSAT",12.83,"+28.2%",85.8],["N","PACS",12.75,"+29.0%",77.9],["H","AG",8.09,"+35.7%",71.5],["H","LASR",17.6,"+30.9%",65.3],["H","MGNI",18.89,"+21.8%",73.3],["N","ZETA",16.81,"+27.9%",76.0],["N","PRM",13.76,"+17.6%",76.0],["N","NVTS",6.52,"+241.4%",58.5],["H","AXTI",1.86,"+31.9%",60.8],["N","QXO",24.12,"+41.4%",88.8],["N","SKE",15.61,"+23.2%",72.6]]},{"w":15,"d":"2025-06-30","r":[10,10,10],"p":[["H","ONDS",1.92,"+79.4%",58.1],["N","QS",6.72,"+65.5%",70.4],["H","AMPX",4.21,"+48.8%",66.8],["H","AMDL",8.51,"+53.1%",75.1],["H","PL",6.1,"+54.8%",56.0],["N","SGHC",10.97,"+25.4%",82.2],["H","MGNI",24.12,"+48.6%",87.4],["H","VSAT",14.6,"+57.5%",89.7],["H","AXTI",2.09,"+37.5%",58.3],["N","CORZ",17.07,"+59.7%",78.7],["N","SOFI",18.21,"+38.3%",78.1],["N","JOBY",10.55,"+23.8%",62.1],["N","WT",11.51,"+21.0%",79.7],["H","LASR",19.68,"+26.4%",66.6],["N","HBM",10.61,"+17.2%",65.8],["H","PACS",12.92,"+30.1%",74.9],["N","TXG",11.58,"+24.0%",70.8],["N","RIOT",11.3,"+38.1%",61.3],["H","SBSW",7.22,"+16.5%",56.5],["N","CUK",25.51,"+22.1%",71.3]]},{"w":16,"d":"2025-07-07","r":[6,14,6],"p":[["H","AMPX",4.94,"+80.3%",65.8],["H","PL",6.83,"+71.2%",78.7],["N","COGT",9.35,"+65.8%",79.2],["H","QS",7.01,"+64.9%",71.4],["H","SBSW",7.93,"+31.5%",66.8],["H","SGHC",11.41,"+30.4%",84.7],["H","AXTI",2.28,"+33.3%",55.0],["H","WT",12.24,"+25.5%",83.9],["N","PRM",15.29,"+24.8%",86.6],["H","SOFI",19.24,"+42.9%",84.1],["N","EXK",5.24,"+23.9%",66.4],["H","JOBY",10.66,"+35.5%",68.4],["H","VSAT",15.93,"+79.2%",82.8],["N","VNET",7.54,"+29.6%",76.4],["H","MGNI",24.29,"+45.6%",90.7],["H","AMDL",7.66,"+25.8%",69.7],["H","CUK",26.77,"+24.7%",88.0],["H","HBM",10.9,"+16.3%",73.4],["N","RSI",15.28,"+21.2%",87.8],["N","AG",8.69,"+19.4%",57.6]]},{"w":17,"d":"2025-07-14","r":[6,14,6],"p":[["N","ONDS",2.31,"+56.1%",83.8],["H","AMPX",6.73,"+101.5%",87.1],["N","OPEN",0.87,"+48.2%",76.3],["H","COGT",11.09,"+52.8%",91.0],["H","QS",10.05,"+117.5%",83.7],["N","OCUL",11.27,"+27.8%",87.6],["H","PRM",16.7,"+22.5%",90.2],["H","EXK",5.74,"+15.7%",70.9],["H","JOBY",12.63,"+31.2%",79.9],["H","SBSW",8.4,"+20.3%",67.7],["H","WT",12.76,"+23.8%",90.9],["H","AMDL",8.97,"+41.7%",69.6],["N","UUUU",7.01,"+29.6%",71.0],["H","AXTI",2.32,"+17.2%",64.6],["H","VNET",7.92,"+31.6%",74.5],["N","CLF",9.49,"+28.8%",79.4],["H","SGHC",11.66,"+25.2%",78.6],["H","SOFI",21.33,"+41.6%",92.0],["H","PL",6.2,"+14.2%",65.7],["N","RIOT",12.51,"+18.6%",82.5]]},{"w":18,"d":"2025-07-21","r":[6,14,6],"p":[["H","OPEN",3.11,"+453.9%",96.4],["N","NG",5.85,"+34.2%",91.1],["H","UUUU",9.21,"+59.6%",83.9],["H","AMPX",8.38,"+122.3%",87.7],["H","ONDS",2.25,"+45.2%",64.6],["H","SBSW",9.44,"+35.2%",84.3],["H","CLF",10.66,"+45.4%",78.4],["H","COGT",12.3,"+69.9%",96.5],["H","PL",7.03,"+37.6%",68.0],["N","IVZ",20.2,"+37.2%",87.6],["H","OCUL",11.52,"+38.2%",85.2],["H","AMDL",10.27,"+49.5%",67.7],["H","PRM",17.22,"+30.1%",86.3],["N","NVTS",8.47,"+21.0%",70.4],["H","WT",12.93,"+26.4%",79.8],["H","VNET",8.43,"+55.0%",63.9],["N","UEC",8.0,"+20.3%",67.5],["H","RIOT",14.02,"+41.0%",76.0],["N","WBD",12.8,"+21.1%",72.6],["N","GILT",7.93,"+27.1%",74.7]]},{"w":19,"d":"2025-07-28","r":[6,14,6],"p":[["H","OPEN",2.26,"+335.0%",69.8],["H","UUUU",10.04,"+70.2%",92.0],["H","UEC",8.99,"+27.5%",85.2],["H","AMPX",8.29,"+94.1%",81.4],["H","AMDL",12.5,"+42.9%",87.1],["H","WBD",13.7,"+22.9%",96.0],["H","SBSW",9.22,"+22.1%",83.8],["H","OCUL",12.08,"+27.7%",85.3],["H","COGT",12.09,"+64.9%",83.5],["H","IVZ",21.68,"+39.2%",87.5],["H","CLF",11.26,"+51.1%",72.8],["H","WT",13.57,"+22.1%",82.4],["H","NVTS",8.56,"+29.5%",72.2],["N","LQDA",19.82,"+54.5%",94.4],["N","MSOS",3.11,"+35.8%",65.4],["N","EOSE",6.18,"+36.1%",75.8],["N","VNM",16.78,"+23.3%",84.2],["H","RIOT",14.51,"+38.1%",83.0],["N","GTX",13.09,"+27.2%",79.0],["N","TXG",14.64,"+25.1%",71.1]]},{"w":20,"d":"2025-08-04","r":[8,12,8],"p":[["H","OPEN",2.38,"+303.3%",65.1],["N","ONDS",2.67,"+44.3%",60.9],["N","COMP",8.24,"+28.3%",83.3],["H","MSOS",3.33,"+37.6%",69.6],["H","UEC",9.21,"+39.1%",85.0],["H","UUUU",9.72,"+57.5%",71.0],["N","RSI",19.71,"+31.1%",83.6],["H","AMDL",12.89,"+60.7%",70.8],["H","OCUL",12.35,"+28.4%",73.3],["H","COGT",12.05,"+59.0%",59.0],["N","AEO",13.28,"+29.2%",74.7],["H","AMPX",7.54,"+61.1%",50.5],["H","IVZ",21.0,"+25.5%",81.5],["H","EOSE",6.21,"+22.2%",67.6],["N","YOLO",2.35,"+18.6%",71.2],["H","GTX",12.82,"+16.5%",82.6],["N","NG",5.48,"+21.2%",59.8],["H","LQDA",19.48,"+59.8%",74.8],["N","LPL",3.94,"+9.1%",77.4],["N","RKT",16.88,"+18.5%",74.3]]},{"w":21,"d":"2025-08-11","r":[10,10,10],"p":[["H","MSOS",4.7,"+59.3%",80.0],["H","ONDS",3.43,"+61.8%",77.1],["H","YOLO",3.07,"+42.8%",86.8],["H","OPEN",2.24,"+196.5%",41.6],["H","UEC",9.69,"+47.0%",74.4],["N","CDE",11.61,"+21.1%",74.8],["N","HL",7.55,"+19.5%",72.8],["H","COMP",8.28,"+26.8%",74.0],["N","SKYT",13.55,"+36.3%",67.6],["H","UUUU",9.61,"+45.6%",55.8],["N","GILT",8.95,"+18.9%",62.9],["N","BW",1.27,"+21.0%",65.2],["N","SOUN",15.9,"+37.4%",73.7],["N","SSRM",15.56,"+22.9%",74.7],["H","LPL",4.06,"+18.7%",86.2],["H","EOSE",6.35,"+37.1%",56.2],["N","KGC",19.11,"+22.9%",73.5],["H","OCUL",12.56,"+13.9%",63.9],["N","ELAN",17.1,"+14.8%",68.7],["N","VNM",17.27,"+13.5%",68.3]]},{"w":22,"d":"2025-08-18","r":[6,14,6],"p":[["H","YOLO",3.27,"+59.5%",83.5],["H","ONDS",4.01,"+79.8%",75.6],["H","OPEN",3.66,"+68.0%",73.8],["H","MSOS",4.95,"+95.7%",73.7],["H","BW",1.51,"+45.2%",72.0],["H","UEC",10.6,"+32.0%",76.7],["N","DLO",15.25,"+40.2%",82.6],["N","EQX",7.97,"+26.9%",82.7],["H","SSRM",16.78,"+42.2%",84.7],["H","COMP",8.75,"+31.0%",79.7],["H","HL",7.75,"+33.2%",81.2],["H","CDE",11.8,"+30.0%",80.5],["N","NG",6.05,"+12.2%",81.7],["H","LPL",4.42,"+31.5%",67.0],["N","FOLD",7.41,"+24.3%",77.0],["H","VNM",17.84,"+14.5%",84.9],["H","ELAN",17.7,"+19.8%",78.4],["H","KGC",19.38,"+26.4%",81.0],["N","ARRY",8.42,"+18.6%",65.9],["N","RSI",20.01,"+37.9%",71.6]]},{"w":23,"d":"2025-08-25","r":[7,13,7],"p":[["H","BW",1.76,"+69.2%",75.2],["H","YOLO",3.49,"+53.9%",76.9],["H","ONDS",4.85,"+127.7%",68.9],["H","MSOS",5.26,"+70.2%",66.8],["H","OPEN",4.39,"+78.7%",68.3],["N","AXTI",2.84,"+20.9%",82.1],["H","COMP",9.53,"+32.0%",74.2],["H","ARRY",9.32,"+34.9%",80.6],["H","EQX",8.08,"+26.4%",79.6],["H","NG",6.4,"+19.4%",78.6],["H","SSRM",17.52,"+40.4%",81.2],["N","PRM",21.21,"+25.8%",91.2],["H","HL",7.86,"+28.0%",80.9],["H","CDE",12.14,"+30.8%",79.2],["N","TIGR",12.71,"+20.2%",79.5],["H","DLO",14.65,"+35.3%",77.7],["N","NGD",5.53,"+25.4%",92.1],["N","DYN",13.0,"+30.7%",78.4],["N","GILT",9.29,"+20.0%",73.4],["N","IAG",8.83,"+25.6%",73.7]]},{"w":24,"d":"2025-09-08","r":[8,12,8],"p":[["H","BW",2.16,"+64.9%",69.5],["H","HL",10.12,"+40.2%",85.8],["H","EQX",9.83,"+50.1%",80.0],["H","NGD",6.52,"+35.6%",91.8],["N","PL",9.66,"+54.1%",75.9],["N","TE",1.98,"+55.9%",70.1],["H","ONDS",6.06,"+86.5%",72.5],["H","CDE",14.56,"+29.1%",84.0],["H","AXTI",3.11,"+51.0%",77.1],["H","IAG",10.08,"+30.6%",80.7],["H","OPEN",5.85,"+226.5%",66.4],["H","SSRM",21.39,"+44.1%",86.8],["N","HBM",13.19,"+40.6%",85.7],["N","M",17.09,"+41.1%",79.7],["H","GILT",10.57,"+17.6%",74.9],["N","KGC",22.53,"+20.0%",80.2],["H","PRM",22.98,"+36.3%",87.3],["N","CGAU",8.89,"+17.9%",81.0],["N","AEO",18.32,"+45.4%",78.6],["N","GMAB",27.54,"+21.4%",89.0]]},{"w":25,"d":"2025-09-15","r":[6,14,6],"p":[["H","BW",2.95,"+75.6%",71.8],["H","AXTI",3.98,"+84.3%",77.1],["H","HL",11.76,"+53.5%",96.9],["H","EQX",10.85,"+38.7%",85.6],["H","IAG",11.41,"+42.6%",90.1],["H","CDE",16.93,"+46.1%",93.8],["H","ONDS",6.38,"+62.3%",66.0],["H","NGD",6.74,"+32.2%",85.8],["H","GILT",11.5,"+29.9%",77.7],["N","WBD",19.46,"+65.2%",89.3],["H","HBM",13.89,"+26.4%",86.1],["H","PL",9.86,"+44.6%",73.8],["N","EOSE",8.28,"+30.8%",74.0],["H","SSRM",22.64,"+40.8%",88.8],["N","SILJ",21.18,"+25.9%",89.1],["H","CGAU",9.24,"+31.8%",87.6],["N","SLVP",25.65,"+28.3%",88.9],["H","KGC",23.26,"+23.1%",88.5],["N","UEC",13.17,"+28.4%",74.9],["N","GRAB",6.14,"+19.7%",90.6]]},{"w":26,"d":"2025-09-22","r":[6,14,6],"p":[["H","AXTI",5.14,"+107.3%",83.5],["H","BW",3.41,"+113.1%",65.6],["H","ONDS",7.26,"+91.1%",68.7],["H","EOSE",10.24,"+70.1%",80.7],["H","IAG",11.97,"+41.5%",85.3],["H","PL",11.11,"+71.5%",84.4],["N","AMPX",12.06,"+77.6%",86.8],["H","HL",11.23,"+46.0%",75.4],["H","EQX",10.94,"+38.5%",73.9],["H","CDE",17.87,"+53.1%",81.2],["N","EXK",7.82,"+38.9%",67.6],["H","GILT",11.84,"+24.5%",82.8],["N","AG",12.14,"+39.4%",71.4],["N","LUMN",6.22,"+44.3%",71.7],["H","NGD",6.86,"+26.1%",70.3],["H","HBM",14.21,"+26.0%",79.5],["H","GRAB",6.45,"+28.7%",88.4],["N","QS",13.44,"+70.8%",82.9],["N","B",35.36,"+38.5%",93.4],["H","CGAU",9.66,"+30.5%",80.0]]},{"w":27,"d":"2025-09-29","r":[5,15,5],"p":[["H","AXTI",4.89,"+67.5%",80.7],["H","BW",3.18,"+55.1%",66.7],["H","IAG",12.83,"+43.4%",82.9],["N","TE",2.33,"+42.1%",64.9],["H","ONDS",7.87,"+38.1%",76.3],["H","PL",12.79,"+77.4%",93.5],["H","EOSE",11.17,"+56.7%",87.2],["N","NG",8.48,"+31.3%",81.8],["H","HL",11.89,"+47.3%",70.1],["H","CGAU",10.4,"+32.8%",87.8],["H","EQX",11.34,"+37.1%",67.8],["H","EXK",7.92,"+34.5%",75.1],["N","SBSW",11.24,"+54.6%",88.4],["N","ERAS",2.11,"+34.4%",70.8],["H","CDE",18.73,"+49.1%",79.4],["N","ERO",19.97,"+42.3%",86.4],["H","AG",12.41,"+38.5%",75.4],["H","HBM",15.21,"+28.9%",71.6],["H","GILT",12.17,"+27.3%",71.7],["H","NGD",6.94,"+22.2%",69.5]]},{"w":28,"d":"2025-10-06","r":[4,16,4],"p":[["H","TE",2.8,"+41.4%",77.2],["H","AXTI",5.4,"+73.6%",68.4],["H","CGAU",11.61,"+34.4%",98.5],["H","PL",15.24,"+133.4%",96.8],["H","IAG",13.72,"+38.4%",90.0],["H","NG",9.66,"+42.9%",78.5],["H","ONDS",10.66,"+89.3%",83.0],["N","LUMN",7.16,"+50.7%",76.6],["H","ERAS",2.33,"+44.7%",71.5],["N","ACHR",13.64,"+60.5%",82.6],["H","GILT",14.2,"+42.4%",80.9],["H","EOSE",13.86,"+92.2%",90.9],["H","ERO",21.64,"+44.6%",89.1],["H","BW",3.13,"+46.9%",48.8],["N","AMPX",13.44,"+89.0%",79.1],["H","HL",12.47,"+38.2%",65.7],["H","SBSW",11.31,"+31.7%",86.4],["H","NGD",7.31,"+16.0%",84.9],["H","AG",12.84,"+40.3%",72.5],["N","CLSK",17.43,"+88.6%",81.3]]},{"w":29,"d":"2025-10-13","r":[6,14,6],"p":[["H","TE",3.5,"+88.2%",79.4],["H","ERAS",2.4,"+53.8%",73.0],["H","BW",3.55,"+27.7%",55.1],["H","NG",10.01,"+44.7%",71.9],["H","CGAU",11.9,"+28.6%",78.1],["N","HBM",17.57,"+29.9%",85.4],["N","NVTS",9.97,"+61.6%",78.0],["H","PL",15.25,"+55.9%",78.3],["H","ONDS",10.81,"+64.8%",65.6],["H","HL",13.48,"+20.2%",68.9],["H","EOSE",17.05,"+107.9%",83.2],["N","PATH",17.14,"+50.4%",74.1],["H","ERO",22.71,"+34.3%",76.1],["H","IAG",13.55,"+21.4%",65.0],["H","AG",14.0,"+32.8%",69.1],["N","EXK",8.5,"+38.7%",62.1],["N","COGT",16.2,"+28.0%",83.7],["N","EQX",12.14,"+14.4%",67.1],["H","GILT",13.88,"+28.3%",66.1],["H","SBSW",11.79,"+35.2%",65.9]]},{"w":30,"d":"2025-10-20","r":[11,9,11],"p":[["H","TE",4.76,"+144.1%",75.1],["H","EXK",9.33,"+38.0%",63.3],["N","ROIV",17.74,"+18.0%",90.4],["H","ERAS",2.46,"+33.7%",63.5],["H","BW",3.61,"+10.4%",62.3],["N","CLF",16.18,"+39.4%",76.5],["N","NOK",5.71,"+20.5%",90.9],["N","LBRT",15.86,"+44.8%",77.2],["H","CGAU",12.13,"+27.1%",64.6],["N","LUMN",7.16,"+25.4%",65.8],["H","NG",10.11,"+34.3%",60.4],["N","DYN",17.08,"+30.1%",81.0],["H","HL",14.47,"+32.0%",63.6],["N","AXTI",4.91,"+13.1%",54.7],["H","NVTS",17.1,"+143.9%",87.0],["H","AG",14.36,"+35.2%",63.6],["N","SGOL",41.74,"+18.8%",80.5],["N","OUNZ",42.17,"+18.8%",80.2],["N","AAAU",43.23,"+18.8%",80.4],["N","ASX",12.99,"+13.4%",71.4]]},{"w":31,"d":"2025-10-27","r":[11,9,11],"p":[["H","LUMN",9.36,"+58.1%",78.0],["H","TE",3.83,"+74.1%",58.0],["H","NOK",6.36,"+36.5%",85.6],["H","AXTI",6.19,"+32.8%",59.2],["H","ROIV",18.81,"+24.0%",94.4],["N","BBAR",14.23,"+61.0%",85.4],["N","GTX",17.05,"+23.8%",84.4],["H","DYN",24.17,"+83.8%",88.5],["H","LBRT",16.88,"+32.5%",74.4],["N","IMVT",21.43,"+32.0%",82.0],["H","ASX",13.23,"+18.4%",67.5],["N","PATH",17.39,"+42.4%",60.9],["N","TVTX",29.77,"+17.7%",77.2],["N","GILT",14.51,"+23.6%",56.7],["N","ELAN",22.27,"+13.6%",76.8],["H","ERAS",2.39,"+14.9%",44.6],["N","WBD",21.04,"+7.8%",69.1],["N","PTEN",6.56,"+17.6%",62.2],["N","LUNR",12.79,"+26.9%",55.4],["N","VIAV",13.95,"+14.3%",70.6]]},{"w":32,"d":"2025-11-03","r":[5,15,5],"p":[["H","ASX",16.19,"+46.1%",91.1],["H","AXTI",8.46,"+64.9%",87.5],["H","NOK",7.15,"+45.9%",72.2],["H","VIAV",17.54,"+37.9%",90.5],["H","LUMN",11.83,"+80.3%",83.5],["H","ROIV",19.6,"+21.2%",83.5],["H","GTX",17.31,"+28.5%",85.7],["N","BW",3.92,"+37.1%",53.4],["H","BBAR",17.16,"+106.2%",94.0],["H","LBRT",18.37,"+42.3%",80.5],["H","WBD",22.29,"+17.4%",88.0],["H","IMVT",23.78,"+40.7%",78.5],["H","DYN",24.11,"+84.6%",81.3],["N","M",19.94,"+9.5%",87.5],["H","TE",3.42,"+35.2%",44.0],["N","HP",26.9,"+16.7%",82.9],["H","ELAN",22.85,"+10.7%",82.8],["H","TVTX",34.53,"+40.1%",85.9],["N","VALE",12.2,"+10.8%",83.2],["N","CORZ",22.9,"+28.5%",71.7]]},{"w":33,"d":"2025-11-10","r":[8,12,8],"p":[["H","BW",6.9,"+113.6%",86.0],["H","VIAV",18.16,"+48.0%",84.7],["H","AXTI",10.44,"+159.1%",92.6],["H","ROIV",21.17,"+32.0%",83.8],["H","LUMN",10.49,"+59.4%",69.5],["H","TE",4.5,"+23.6%",50.3],["H","NOK",6.97,"+31.0%",67.4],["H","GTX",17.51,"+35.6%",86.2],["H","ASX",15.38,"+38.8%",72.5],["H","BBAR",15.62,"+70.0%",79.6],["N","TXG",17.08,"+48.9%",70.4],["N","BKD",9.91,"+15.4%",82.8],["H","WBD",22.98,"+34.4%",81.8],["N","TEVA",24.26,"+21.1%",86.4],["N","TDC",27.92,"+36.7%",79.3],["N","NOV",15.64,"+27.1%",75.3],["N","CRK",23.63,"+28.3%",83.6],["N","RIVN",16.41,"+28.2%",70.1],["N","DD",40.24,"+30.5%",84.0],["H","IMVT",23.37,"+37.2%",71.4]]},{"w":34,"d":"2025-11-17","r":[9,11,9],"p":[["H","BW",6.41,"+90.8%",81.0],["N","ERAS",2.87,"+18.6%",66.2],["H","BKD",10.49,"+20.9%",82.9],["N","ZIM",17.01,"+26.5%",68.4],["N","COMP",9.38,"+28.7%",72.7],["H","ROIV",20.56,"+19.1%",69.4],["H","VIAV",16.7,"+28.1%",67.9],["H","AXTI",10.25,"+127.3%",82.8],["N","PACS",15.7,"+28.1%",67.3],["H","TEVA",24.59,"+27.3%",76.5],["N","VET",8.78,"+21.8%",75.0],["H","TXG",15.7,"+32.7%",63.4],["N","MODG",10.88,"+19.2%",59.9],["N","FOLD",9.42,"+17.2%",66.1],["H","BBAR",15.49,"+65.0%",55.3],["H","WBD",22.74,"+25.0%",67.0],["H","CRK",24.59,"+44.6%",90.2],["N","NAT",3.82,"+9.8%",60.0],["N","WDS",17.18,"+19.0%",72.5],["H","ASX",14.3,"+12.4%",57.9]]},{"w":35,"d":"2025-11-24","r":[9,11,9],"p":[["H","COMP",10.6,"+32.0%",82.7],["H","BKD",11.25,"+27.4%",85.6],["H","BW",5.87,"+69.7%",69.5],["H","ERAS",2.89,"+21.4%",72.3],["H","ZIM",17.17,"+25.1%",83.3],["H","TXG",20.13,"+46.2%",80.8],["N","ADMA",18.32,"+20.7%",71.8],["N","UGI",38.59,"+14.4%",93.7],["H","FOLD",9.89,"+14.1%",69.6],["H","AXTI",9.34,"+54.1%",56.9],["H","TEVA",24.77,"+30.7%",73.1],["H","MODG",11.13,"+10.5%",67.4],["N","VRDN",32.03,"+44.5%",91.9],["N","ORLA",12.54,"+16.3%",77.0],["N","AEO",19.1,"+15.3%",78.4],["N","TDC",27.67,"+29.4%",76.6],["H","VET",8.87,"+17.0%",72.5],["N","CWAN",21.7,"+14.2%",74.1],["N","EQX",12.74,"+15.5%",71.2],["N","IAG",13.95,"+17.4%",72.5]]},{"w":36,"d":"2025-12-01","r":[7,13,7],"p":[["H","COMP",10.63,"+42.9%",82.2],["H","ERAS",3.0,"+22.0%",72.9],["H","ORLA",14.02,"+35.3%",77.9],["H","AEO",21.25,"+28.5%",85.1],["H","BKD",11.08,"+19.8%",78.5],["H","ADMA",19.38,"+26.9%",83.9],["N","HUN",10.44,"+27.6%",77.8],["H","ZIM",19.3,"+31.0%",79.8],["H","MODG",12.37,"+34.9%",62.8],["N","VFC",18.14,"+29.0%",79.4],["N","TE",4.47,"+22.8%",49.6],["H","BW",6.12,"+76.9%",36.3],["H","AXTI",10.79,"+47.3%",53.4],["H","EQX",14.03,"+27.4%",68.1],["N","AG",15.52,"+19.2%",74.9],["H","TEVA",26.72,"+33.4%",68.8],["N","GT",8.67,"+25.5%",73.8],["N","SKE",21.37,"+30.1%",75.8],["N","HL",17.1,"+32.6%",63.9],["H","UGI",39.39,"+17.9%",91.7]]},{"w":37,"d":"2025-12-08","r":[10,10,10],"p":[["H","TE",6.02,"+63.6%",83.8],["N","OCUL",16.11,"+51.6%",78.8],["H","ERAS",3.34,"+49.1%",65.6],["N","MLTX",15.07,"+46.5%",65.8],["N","PATH",19.29,"+36.4%",86.8],["H","ADMA",19.39,"+38.2%",84.2],["H","COMP",10.42,"+22.2%",71.3],["H","TEVA",28.33,"+15.8%",83.4],["H","ZIM",20.08,"+37.0%",73.4],["N","WBD",27.23,"+21.5%",81.8],["H","SKE",22.41,"+41.8%",78.1],["H","AEO",22.42,"+35.1%",75.2],["N","AAL",14.86,"+13.0%",87.3],["H","VFC",18.03,"+26.4%",77.2],["H","AXTI",12.71,"+43.3%",66.8],["N","CTRI",25.85,"+21.0%",82.3],["N","CFLT",29.87,"+32.1%",78.1],["N","FLG",12.88,"+18.2%",98.2],["N","STLA",11.94,"+18.5%",73.7],["N","CHYM",23.92,"+32.2%",84.3]]},{"w":38,"d":"2025-12-15","r":[8,12,8],"p":[["N","MSOS",5.35,"+33.7%",73.6],["H","ERAS",3.43,"+35.0%",65.0],["N","LION",8.24,"+23.7%",74.8],["H","TE",5.06,"+45.0%",66.8],["H","TEVA",30.13,"+18.0%",89.8],["H","WBD",29.71,"+34.2%",94.0],["N","PL",18.05,"+58.2%",91.4],["H","CFLT",30.07,"+28.5%",91.1],["H","AEO",27.01,"+54.0%",82.2],["N","FOLD",10.88,"+16.0%",76.2],["N","DXC",15.42,"+15.8%",97.5],["N","CGAU",14.19,"+16.8%",82.5],["H","AAL",15.33,"+17.3%",84.7],["H","VFC",19.27,"+26.1%",70.7],["H","SKE",24.6,"+37.9%",86.1],["H","ZIM",20.4,"+27.4%",68.3],["N","HL",18.84,"+27.0%",74.1],["H","CTRI",26.4,"+26.1%",83.5],["N","GT",9.01,"+18.7%",70.4],["H","ADMA",19.73,"+25.7%",65.5]]},{"w":39,"d":"2025-12-22","r":[11,9,11],"p":[["H","FOLD",14.21,"+50.4%",95.0],["H","TE",7.3,"+168.4%",70.1],["H","ERAS",3.65,"+31.3%",70.7],["N","SBSW",15.15,"+35.6%",89.6],["N","IAG",17.55,"+37.3%",84.1],["H","TEVA",31.21,"+28.5%",89.3],["H","CFLT",29.95,"+39.2%",90.9],["N","NGD",9.18,"+37.0%",69.5],["N","ARX",17.15,"+33.5%",76.4],["N","LUNR",16.69,"+107.3%",79.5],["H","CGAU",14.98,"+30.6%",79.0],["N","ARRY",10.06,"+50.6%",77.3],["H","AAL",16.26,"+32.8%",76.7],["N","NCLH",24.27,"+38.7%",92.3],["N","HBM",19.72,"+35.3%",88.9],["N","SVIX",23.87,"+43.3%",84.5],["N","CUK",31.79,"+37.9%",88.8],["N","KEY",21.21,"+22.7%",93.2],["H","LION",8.36,"+22.8%",70.5],["H","PL",20.6,"+83.4%",84.1]]},{"w":40,"d":"2025-12-29","r":[6,14,6],"p":[["H","FOLD",14.25,"+42.2%",96.8],["H","LION",9.43,"+28.6%",87.1],["H","TEVA",31.56,"+19.9%",83.6],["H","TE",6.42,"+67.2%",53.6],["H","SVIX",24.16,"+22.0%",86.7],["H","ARRY",9.96,"+33.0%",72.7],["H","CFLT",30.1,"+37.9%",63.9],["N","VTRS",12.37,"+16.3%",87.2],["H","NGD",8.89,"+13.4%",71.7],["H","ERAS",3.46,"+10.5%",53.8],["H","KEY",20.97,"+14.0%",78.2],["H","CUK",30.42,"+29.6%",79.0],["H","HBM",19.41,"+17.0%",73.1],["H","SBSW",14.2,"+12.9%",66.0],["N","CWAN",24.1,"+10.9%",71.9],["N","BBAR",18.34,"+15.2%",74.2],["N","SLDE",19.74,"+16.9%",76.1],["H","ARX",16.43,"+12.6%",71.1],["N","AG",16.7,"+23.6%",67.6],["N","WBD",28.79,"+20.6%",60.7]]},{"w":41,"d":"2026-01-05","r":[9,11,9],"p":[["H","FOLD",14.25,"+45.7%",96.5],["H","TE",8.2,"+81.4%",77.2],["N","UAA",5.42,"+16.8%",86.1],["N","UA",5.16,"+16.5%",81.2],["N","NXE",10.72,"+15.1%",73.1],["N","TIGR",11.12,"+28.4%",80.1],["H","HBM",21.3,"+22.5%",75.7],["N","ONDS",12.53,"+40.5%",70.3],["H","SBSW",15.14,"+21.4%",65.0],["H","SVIX",24.41,"+18.0%",78.5],["H","LION",8.91,"+24.1%",63.3],["H","CWAN",24.1,"+13.1%",82.3],["H","CUK",31.21,"+30.3%",79.3],["N","QXO",23.3,"+16.5%",61.1],["H","NGD",9.07,"+15.2%",62.0],["N","ICHR",20.94,"+19.3%",74.0],["H","TEVA",31.0,"+11.4%",68.7],["H","CFLT",30.15,"+27.5%",56.4],["N","DAN",25.03,"+11.2%",79.4],["N","GILT",14.31,"+23.0%",67.1]]},{"w":42,"d":"2026-01-12","r":[9,11,9],"p":[["N","ERAS",6.23,"+91.1%",78.6],["N","BW",8.22,"+30.3%",84.9],["H","GILT",17.07,"+37.2%",89.6],["H","FOLD",14.28,"+45.0%",75.0],["H","NGD",10.55,"+34.7%",72.1],["N","VNET",11.38,"+25.2%",87.3],["N","CSTM",21.89,"+20.7%",85.2],["N","MODG",14.17,"+23.2%",76.7],["H","NXE",11.11,"+19.2%",82.6],["H","HBM",22.54,"+23.5%",78.2],["H","TE",7.21,"+17.2%",57.3],["H","SBSW",16.84,"+33.1%",64.8],["H","DAN",27.3,"+20.4%",86.5],["H","ONDS",13.19,"+58.4%",72.3],["H","UA",5.4,"+28.0%",74.3],["N","IMOS",37.78,"+29.6%",84.9],["N","BILI",31.78,"+25.4%",86.9],["N","EXK",11.17,"+23.7%",63.5],["H","ICHR",24.65,"+33.0%",84.2],["N","ASX",18.27,"+11.2%",92.1]]},{"w":43,"d":"2026-01-26","r":[9,11,9],"p":[["H","BW",10.07,"+104.3%",82.1],["N","UMC",11.33,"+42.2%",80.3],["H","NGD",12.5,"+35.3%",83.9],["H","ERAS",9.61,"+183.5%",84.2],["H","UA",6.21,"+43.1%",75.0],["N","WT",16.18,"+28.2%",82.3],["H","EXK",13.95,"+40.6%",81.1],["H","GILT",18.42,"+47.0%",81.4],["N","VG",9.38,"+33.4%",76.2],["N","CGAU",18.93,"+25.9%",87.2],["N","UAA",6.32,"+38.6%",71.4],["H","NXE",12.18,"+29.3%",77.7],["N","ORLA",18.79,"+27.7%",83.5],["H","ASX",19.83,"+27.7%",81.6],["N","COMP",13.58,"+27.9%",76.8],["H","SBSW",19.37,"+25.9%",77.8],["H","DAN",30.54,"+30.0%",86.6],["N","CC",15.8,"+34.6%",78.4],["H","HBM",25.43,"+27.5%",79.4],["N","UEC",18.35,"+46.9%",76.0]]},{"w":44,"d":"2026-02-02","r":[13,7,13],"p":[["N","BKD",15.65,"+45.0%",93.5],["H","BW",10.07,"+58.8%",70.9],["H","ERAS",10.61,"+185.2%",81.8],["H","UA",6.06,"+26.2%",72.1],["H","WT",16.06,"+31.7%",75.0],["N","PBR",15.03,"+26.8%",87.4],["N","VIAV",25.59,"+43.6%",86.8],["H","GILT",18.66,"+44.2%",63.9],["H","UAA",6.17,"+24.1%",69.1],["N","AMPX",13.15,"+66.7%",68.9],["N","TE",8.66,"+29.6%",59.9],["H","VG",9.02,"+32.3%",64.6],["N","ITUB",8.7,"+21.5%",79.1],["N","PTEN",7.59,"+24.2%",73.2],["N","LBRT",26.09,"+41.3%",80.2],["N","SBLK",23.11,"+20.2%",91.1],["N","VALE",16.14,"+23.9%",71.6],["N","BWLP",15.44,"+17.9%",74.3],["N","CSTM",23.7,"+25.7%",63.9],["N","ARRY",11.14,"+20.8%",66.2]]},{"w":45,"d":"2026-02-09","r":[8,12,8],"p":[["H","UA",7.66,"+32.1%",80.2],["H","UAA",7.86,"+31.0%",79.7],["H","ERAS",12.01,"+106.7%",72.0],["H","BKD",16.28,"+45.4%",82.8],["H","PTEN",8.7,"+23.8%",90.9],["N","VTRS",15.56,"+23.5%",91.2],["H","VG",10.17,"+35.2%",64.6],["N","CC",18.93,"+36.7%",71.5],["N","ASX",22.15,"+27.8%",74.4],["H","ITUB",9.32,"+25.8%",79.7],["N","AROC",32.35,"+24.1%",94.1],["N","DNOW",16.87,"+23.1%",93.7],["H","VIAV",27.62,"+61.4%",84.4],["H","BWLP",16.49,"+20.7%",77.0],["N","ROIV",27.67,"+27.0%",74.5],["H","ARRY",11.92,"+34.7%",69.2],["N","JBLU",6.16,"+22.2%",65.0],["H","BW",9.52,"+24.8%",57.3],["H","PBR",15.27,"+29.4%",78.8],["N","KGS",51.18,"+40.3%",92.0]]},{"w":46,"d":"2026-02-23","r":[13,7,13],"p":[["H","ERAS",13.02,"+26.0%",73.7],["N","DHT",17.53,"+30.9%",88.6],["N","NAT",4.92,"+22.4%",86.3],["N","FRO",35.09,"+38.6%",83.6],["H","UA",7.45,"+19.7%",63.7],["H","UAA",7.62,"+18.4%",63.9],["H","ASX",23.48,"+23.2%",78.5],["H","VTRS",15.95,"+20.3%",83.9],["N","FSM",13.34,"+17.3%",70.5],["N","TPH",46.33,"+33.2%",94.2],["N","PCG",18.48,"+21.2%",91.9],["H","BWLP",17.35,"+24.6%",68.9],["N","LPL",4.87,"+10.2%",93.1],["N","AM",21.7,"+15.0%",88.5],["N","ZIM",28.66,"+28.2%",74.7],["N","CVE",22.55,"+22.7%",70.6],["N","MLTX",18.68,"+17.0%",73.0],["N","ACHC",17.38,"+11.8%",86.1],["H","PBR",16.14,"+18.1%",65.6],["N","SBLK",25.24,"+18.0%",69.8]]},{"w":47,"d":"2026-03-02","r":[8,12,8],"p":[["H","NAT",5.96,"+41.2%",97.2],["H","ERAS",14.53,"+40.9%",75.8],["H","DHT",19.65,"+39.4%",98.4],["H","ACHC",23.44,"+79.6%",93.8],["N","NG",14.2,"+29.3%",72.9],["H","FRO",39.62,"+40.0%",95.3],["N","WDS",21.41,"+21.2%",77.1],["N","VG",11.38,"+17.7%",61.4],["N","ORLA",21.7,"+27.2%",77.9],["N","PRMB",22.83,"+20.4%",83.5],["N","BCRX",8.63,"+29.4%",90.0],["H","BWLP",18.73,"+20.8%",73.5],["H","TPH",46.44,"+37.7%",95.8],["H","AM",22.91,"+22.4%",88.4],["N","AROC",36.78,"+26.1%",81.7],["H","PBR",17.32,"+11.6%",76.5],["H","SBLK",26.89,"+17.4%",81.0],["H","FSM",13.56,"+18.0%",68.4],["H","ZIM",28.83,"+24.4%",86.1],["N","EQNR",32.07,"+19.2%",76.3]]},{"w":48,"d":"2026-03-09","r":[11,9,11],"p":[["H","NAT",5.63,"+35.0%",78.2],["N","DBO",17.97,"+33.0%",90.2],["H","ERAS",15.76,"+32.7%",82.1],["H","PBR",18.16,"+21.9%",84.7],["H","WDS",21.86,"+22.5%",82.3],["H","DHT",18.97,"+33.3%",72.9],["N","BW",13.49,"+58.3%",73.2],["H","BCRX",8.62,"+38.1%",83.3],["N","PTEN",9.27,"+13.5%",88.1],["H","VG",11.51,"+23.5%",71.3],["N","AMPX",17.72,"+67.5%",85.5],["N","VET",11.41,"+17.4%",83.2],["N","PR",19.16,"+16.6%",78.9],["N","GSG",29.03,"+17.5%",87.0],["H","ACHC",24.71,"+84.0%",85.4],["H","EQNR",32.43,"+22.6%",76.8],["N","PDBC",16.19,"+14.7%",92.2],["N","LION",10.5,"+19.0%",77.7],["N","RELY",16.92,"+32.2%",76.1],["N","SM",26.02,"+33.2%",72.6]]},{"w":49,"d":"2026-03-16","r":[7,13,7],"p":[["H","PTEN",10.14,"+24.6%",91.7],["H","BCRX",9.3,"+36.8%",73.9],["H","DBO",20.05,"+49.1%",87.5],["H","PBR",19.17,"+25.7%",75.3],["N","AGRO",10.9,"+25.7%",78.4],["N","NOK",8.65,"+24.1%",71.6],["H","VET",11.96,"+19.7%",82.6],["H","VG",12.28,"+32.3%",69.8],["H","WDS",22.2,"+20.6%",75.0],["H","GSG",30.59,"+23.9%",82.7],["H","PDBC",16.9,"+19.4%",84.4],["N","COMT",32.41,"+21.6%",82.2],["N","DBC",28.31,"+18.9%",83.1],["H","EQNR",35.63,"+29.0%",79.9],["H","AMPX",18.69,"+83.4%",86.7],["H","PR",19.23,"+14.1%",66.8],["H","NAT",5.3,"+18.8%",56.3],["N","TPH",46.35,"+26.7%",48.4],["N","FCG",29.73,"+14.2%",78.5],["N","SOBO",33.95,"+15.2%",72.0]]}];
+var posInit=false;
+function initPositions(){
+  if(posInit)return;posInit=true;
+  var pills=document.getElementById('week-pills');
+  // Compute stats
+  var allTickers={};var totalNew=0;
+  posData.forEach(function(wk){
+    wk.p.forEach(function(p){allTickers[p[1]]=1});
+    totalNew+=wk.r[0];
+  });
+  document.getElementById('pos-uniq').textContent=Object.keys(allTickers).length;
+  document.getElementById('pos-turn').textContent=Math.round(totalNew/posData.length);
+  // Build week pills
+  posData.forEach(function(wk,i){
+    var btn=document.createElement('button');
+    btn.textContent=wk.w;
+    btn.title=wk.d;
+    btn.style.cssText='font-family:JetBrains Mono,monospace;font-size:10px;padding:4px 8px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;background:transparent;color:#6b6258;cursor:pointer;min-width:28px';
+    btn.onclick=function(){renderWeek(i,btn)};
+    pills.appendChild(btn);
+  });
+  renderWeek(0,pills.children[0]);
+}
+var activePill=null;
+function renderWeek(idx,btn){
+  if(activePill){activePill.style.background='transparent';activePill.style.color='#6b6258';activePill.style.borderColor='rgba(255,255,255,0.08)'}
+  btn.style.background='#221d17';btn.style.color='#f0ebe3';btn.style.borderColor='rgba(255,255,255,0.14)';
+  activePill=btn;
+  var wk=posData[idx];
+  var rot=document.getElementById('week-rotation');
+  rot.innerHTML='<strong style="color:#f0ebe3">Week '+wk.w+'</strong> · '+wk.d+' · <span style="color:#5dbd8a">'+wk.r[0]+' new</span> · '+wk.r[1]+' held · <span style="color:#a89e93">'+wk.r[2]+' exited</span>';
+  var body=document.getElementById('pos-body');
+  body.innerHTML='';
+  wk.p.forEach(function(p,i){
+    var isNew=p[0]==='N';
+    var ticker=p[1];
+    var close=p[2];
+    var retStr=p[3];
+    var retNum=parseFloat(retStr);
+    var retCls=retNum>=0?'t-green':'t-red';
+    var rsi=p[4];
+    var rsiCls=rsi>=70?'t-green':rsi<=30?'t-red':'';
+    body.innerHTML+='<tr>'
+      +'<td class="t-dim">'+(i+1)+'</td>'
+      +'<td><span class="badge '+(isNew?'badge-promoted':'badge-noise')+'">'+(isNew?'NEW':'HELD')+'</span></td>'
+      +'<td style="font-weight:500">'+ticker+'</td>'
+      +'<td>$'+close.toFixed(2)+'</td>'
+      +'<td class="'+retCls+'">'+retStr+'</td>'
+      +'<td class="'+rsiCls+'">'+rsi.toFixed(1)+'</td>'
+      +'</tr>';
+  });
+}
+
+// ─── Tab switching ────────────────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='backtest')initBtChart();
+  if(id==='positions')initPositions();
+  window.dispatchEvent(new Event('resize'));
+}
+</script>
+</body>
+</html>
